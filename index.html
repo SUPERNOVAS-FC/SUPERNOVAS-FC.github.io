@@ -211,6 +211,7 @@ th{font-weight:500;color:var(--muted);font-size:.8rem}
 .roster .r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .roster .r:first-child{border-top:0}
 .roster .r .nm{flex:1;min-width:120px}
+.nomniv{font:inherit;font-size:.85rem;padding:3px 7px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--ink);width:100%;max-width:220px}
 details{border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;font-weight:600}
 .chart{width:100%;height:auto;display:block}
@@ -362,8 +363,8 @@ const KPIS = [
   {k:'assists',l:'Passes décisives',s:'PD',g:'jeu',def:1},
   {k:'shots',l:'Tirs',s:'Tirs',g:'jeu',def:1},
   {k:'shotsOn',l:'Tirs cadrés',s:'Cadrés',g:'jeu',def:1},
-  {k:'recoveries',l:'Ballons récupérés',s:'Récup.',g:'jeu',def:1},
-  {k:'losses',l:'Ballons perdus',s:'Pertes',g:'jeu'},
+  {k:'recoveries',l:'Récupérations et interceptions',s:'Récup.',g:'jeu',def:1},
+  {k:'losses',l:'Pertes de balle et passes ratées',s:'Pertes',g:'jeu'},
   {k:'dribbles',l:'Dribbles réussis',s:'Dribbles',g:'jeu'},
   {k:'blocks',l:'Tirs contrés',s:'Contres',g:'jeu'},
   {k:'rating',l:'Note du match (sur 10)',s:'Note',g:'jeu',def:1,rating:1},
@@ -566,7 +567,7 @@ function ratiosFor(a){
   add(['goals','assists'],'Implication offensive',pct(T(a,'goals')+T(a,'assists'),a.teamGoals),"Part des buts de l'équipe où il marque ou fait la passe, sur ses matchs.");
   add(['goals','shots'],'Efficacité devant le but',pct(T(a,'goals'),T(a,'shots')),'Buts divisés par tirs.');
   add(['shots','shotsOn'],'Précision des tirs',pct(T(a,'shotsOn'),T(a,'shots')),'Tirs cadrés divisés par tirs.');
-  add(['recoveries','losses'],'Récupérations / pertes',T(a,'losses')?nf(T(a,'recoveries')/T(a,'losses'),2):'—','Au-dessus de 1 : il rend plus de ballons qu\u2019il n\u2019en perd.');
+  add(['recoveries','losses'],'Récupérations / pertes',T(a,'losses')?nf(T(a,'recoveries')/T(a,'losses'),2):'—','Récupérations et interceptions divisées par les pertes et passes ratées. Au-dessus de 1 : il rend plus de ballons qu\u2019il n\u2019en perd.');
   add(['recoveries'],'Récupérations par match',nf(T(a,'recoveries')/a.n,1),'');
   add(['fouls'],'Fautes par match',nf(T(a,'fouls')/a.n,1),'En foot 5, le cumul de fautes d\u2019équipe coûte cher.');
   add(['rating'],'Note moyenne',avg(a,'rating')!=null?nf(avg(a,'rating'),1)+' / 10':'—',`Sur ${a.cnt.rating||0} match(s) noté(s).`);
@@ -730,7 +731,7 @@ function vDashboard(){
   if(on('rating')) lb('Meilleure note moyenne',sortBy(a=>a.cnt.rating>=2?avg(a,'rating'):null),x=>nf(x.v,1),10);
   if(on('saves')&&on('conceded')) lb('Gardiens : % d\u2019arrêts',A.filter(x=>x.a.gkN>0&&(T(x.a,'saves')+T(x.a,'conceded'))>0).map(x=>({...x,v:100*T(x.a,'saves')/(T(x.a,'saves')+T(x.a,'conceded'))})).sort((a,b)=>b.v-a.v),x=>nf(x.v,0)+' %',100);
   lb('Homme du match',sortBy(a=>a.motm),x=>x.v);
-  if(on('recoveries')) lb('Ballons récupérés',sortBy(a=>T(a,'recoveries')),x=>x.v);
+  if(on('recoveries')) lb('Récupérations et interceptions',sortBy(a=>T(a,'recoveries')),x=>x.v);
   if(on('km')) lb('Distance moyenne par match',sortBy(a=>avg(a,'km')),x=>nf(x.v,2)+' km');
   lb('Matchs joués',sortBy(a=>a.n),x=>x.v);
   h+=`<div class="grid g3">${boards.join('')}</div>`;
@@ -821,7 +822,9 @@ async function addClip(mid){
 }
 async function delClip(v){
   const [mid,cid]=v.split('|'), m=S.matches.find(x=>x.id===mid), c=m&&(m.clips||[]).find(x=>x.id===cid);
-  if(!c||!confirm('Supprimer cet extrait ?')) return;
+  if(!c) return;
+  const qui=c.pid?pname(player(c.pid)):(c.name||c.nom||'');                    // protection contre un clic involontaire sur la croix
+  if(!confirm(`Supprimer définitivement l\u2019extrait du but${qui?' de '+qui:''}${isNum(c.min)?' ('+c.min+'\u2019)':''} ?\n\nLa vidéo sera effacée du site et ne pourra pas être récupérée.`)) return;
   if(c.path&&sb) await sb.storage.from('clips').remove([c.path]);
   const d=stripId(m); d.clips=d.clips.filter(x=>x.id!==cid); if(await write('matches/'+mid,d)){ toast('Extrait supprimé.'); render(); }
 }
@@ -1153,6 +1156,7 @@ function coachBlock(pid,ms){
 
 /* ----- Bandeau du meilleur buteur ----- */
 const LV=[null,{n:'Éveil doré',c1:'#FFD84D',c2:'#FFF6B0',arcs:0,spd:'1.6s',len:.8},{n:'Foudre dorée',c1:'#FFC93C',c2:'#FFF6B0',arcs:4,spd:'1.1s',len:1},{n:'Tempête dorée',c1:'#FFB703',c2:'#FFE680',arcs:7,spd:'.75s',len:1.45},{n:'Instinct ultime',c1:'#8EC5FF',c2:'#F2F8FF',arcs:0,spd:'1.3s',len:1.05,ui:1}];
+function nomNiveau(n){ const x=((S.levels||{})[n]||{}).nom; return typeof x==='string'&&x.trim()?x.trim().slice(0,40):LV[n].n; }     // nom choisi dans Réglages, sinon le nom d'origine
 function starInfo(){
   const champ=played().filter(m=>m.type==='championnat'&&m.date>=seasonStart()).sort((a,b)=>a.date.localeCompare(b.date));
   const st={};
@@ -1186,7 +1190,7 @@ function starCard(cls){
   const L=LV[s.lvl], p=player(s.pid);
   let sp=''; if(L.ui) for(let k=0;k<12;k++) sp+=`<circle class="spark" cx="${(k*47%140)-70}" cy="${40+(k*29%60)}" r="${1+k%3*0.6}" fill="#FFFFFF" style="animation-delay:${(k*0.27).toFixed(2)}s"/>`;
   const bg=((S.levels||{})[s.lvl]||{}).img, okbg=bg&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(bg);
-  return `<aside class="star ${cls}${okbg?' has-img':''}" style="--c1:${L.c1};--c2:${L.c2};--spd:${L.spd}" aria-label="Meilleur buteur : ${esc(pname(p))}, ${esc(L.n)}">
+  return `<aside class="star ${cls}${okbg?' has-img':''}" style="--c1:${L.c1};--c2:${L.c2};--spd:${L.spd}" aria-label="Meilleur buteur : ${esc(pname(p))}, ${esc(nomNiveau(s.lvl))}">
     ${okbg?`<img class="bgimg" src="${bg}" alt="">`:''}
     <svg class="aura" viewBox="-110 -170 220 300" aria-hidden="true">
       <ellipse class="glow" cx="0" cy="-20" rx="66" ry="80" fill="${L.c1}" opacity=".25"/>
@@ -1197,7 +1201,7 @@ function starCard(cls){
     <div class="ph">${avatar(s.pid,okbg?56:84)}</div>
     <div class="t1">Meilleur buteur</div>
     <button class="link t2" data-a="player" data-v="${s.pid}">${esc(pname(p))}</button>
-    <div class="t3">Niveau ${s.lvl} · ${esc(L.n)}</div>
+    <div class="t3">Niveau ${s.lvl} · ${esc(nomNiveau(s.lvl))}</div>
     <div class="t4">${s.season}× meilleur buteur en championnat · série de ${s.best}</div>
   </aside>`;
 }
@@ -1474,8 +1478,8 @@ function vSettings(){
     <label class="f">Début de saison<select data-sf="seasonStartMonth">${months.map((m,i)=>`<option value="${i+1}" ${+d.seasonStartMonth===i+1?'selected':''}>${m}</option>`).join('')}</select></label>
     <label class="f" style="grid-column:1/-1">Lien du championnat<input type="url" inputmode="url" data-sf="leagueUrl" value="${esc(d.leagueUrl||'')}" placeholder="https://myurban.fr/"></label>
   </div><div class="row" style="margin-top:12px"><button class="btn primary" data-a="setsave">Enregistrer</button></div></section>
-  <section class="panel"><h3>Visuels du bandeau meilleur buteur</h3><p class="muted small" style="margin-top:-6px">Une image par niveau, affichée en fond du bandeau avec les éclairs animés par-dessus. Sans image, l\u2019aura par défaut s\u2019affiche.</p>
-  <div class="roster">${[1,2,3,4].map(n=>{const im=((S.levels||{})[n]||{}).img;return `<div class="r">${im?`<img src="${im}" alt="" style="width:42px;height:56px;object-fit:cover;border-radius:6px">`:'<span style="width:42px;height:56px;border-radius:6px;background:var(--surface-2);display:inline-block"></span>'}<span class="nm"><b>Niveau ${n}</b><br><span class="muted small">${esc(LV[n].n)}</span></span><label class="btn sm">${im?'Changer':'Ajouter'}<input type="file" accept="image/*,.heic,.heif" data-lvl="${n}" hidden></label>${im?`<button class="btn sm ghost" data-a="lvldel" data-v="${n}">Retirer</button>`:''}</div>`;}).join('')}</div></section>
+  <section class="panel"><h3>Visuels du bandeau meilleur buteur</h3><p class="muted small" style="margin-top:-6px">Une image par niveau, affichée en fond du bandeau avec les éclairs animés par-dessus. Sans image, l\u2019aura par défaut s\u2019affiche. Le nom de chaque niveau se modifie dans sa case (vide : nom d\u2019origine).</p>
+  <div class="roster">${[1,2,3,4].map(n=>{const im=((S.levels||{})[n]||{}).img;return `<div class="r">${im?`<img src="${im}" alt="" style="width:42px;height:56px;object-fit:cover;border-radius:6px">`:'<span style="width:42px;height:56px;border-radius:6px;background:var(--surface-2);display:inline-block"></span>'}<span class="nm"><b>Niveau ${n}</b><br><input class="nomniv" data-lvlnom="${n}" value="${esc(nomNiveau(n))}" maxlength="40" placeholder="${esc(LV[n].n)}" aria-label="Nom du niveau ${n}"></span><label class="btn sm">${im?'Changer':'Ajouter'}<input type="file" accept="image/*,.heic,.heif" data-lvl="${n}" hidden></label>${im?`<button class="btn sm ghost" data-a="lvldel" data-v="${n}">Retirer</button>`:''}</div>`;}).join('')}</div></section>
   <section class="panel"><div class="spread"><h3 style="margin:0">Indicateurs suivis</h3><div class="row"><button class="btn sm" data-a="kpreset" data-v="ess">Essentiels</button><button class="btn sm" data-a="kpreset" data-v="all">Tout activer</button></div></div>
   <p class="muted small">Seuls les indicateurs activés apparaissent dans la saisie et les tableaux. En désactiver un ne supprime aucune donnée.</p>
   ${Object.entries(GROUPS).map(([g,l])=>`<p class="sub">${l}</p><div class="toggles" style="margin-top:6px">${KPIS.filter(x=>x.g===g).map(x=>`<button class="kt" data-a="kpi" data-v="${x.k}" aria-pressed="${on(x.k)}"><i></i>${esc(x.l)}${x.def?'<small>essentiel</small>':''}</button>`).join('')}</div>`).join('')}</section>`;
@@ -1925,7 +1929,7 @@ document.addEventListener('click', async e=>{
     case 'evtag': { const [pid,t]=v.split('|'); const e=S.evalEdit[pid]||(S.evalEdit[pid]={}); e.tags=e.tags||[]; const i=e.tags.indexOf(t); if(i>=0) e.tags.splice(i,1); else e.tags.push(t); b.setAttribute('aria-pressed',i<0); break; }
     case 'evsave': { const out={}; for(const [pid,e] of Object.entries(S.evalEdit)){ const o={}; for(const [k] of EVAL_K){ const x=parseNum(e[k]); if(x!=null) o[k]=Math.max(0,Math.min(10,x)); } if((e.tags||[]).length) o.tags=e.tags; for(const k of ['txt','txtPos','txtNeg']) if((e[k]||'').trim()) o[k]=e[k].trim().slice(0,300); if(Object.keys(o).length) out[pid]=o; }
       if(await write('evals/'+v,{players:out,by:S.email||'',updatedAt:Date.now()})){ S.evalEdit=null; S.evalMid=null; S.evalDirty=false; toast('Évaluation enregistrée.'); render(); } break; }
-    case 'lvldel': if(confirm('Revenir à l\u2019aura par défaut pour ce niveau ?')){ await remove('levels/'+v); render(); } break;
+    case 'lvldel': if(confirm('Revenir à l\u2019aura par défaut pour ce niveau ?')){ const cur=stripId((S.levels||{})[v]); delete cur.img; if(cur.nom) await write('levels/'+v,cur); else await remove('levels/'+v); render(); } break;
     case 'sort': S.sort={k:v,dir:(S.sort&&S.sort.k===v)?-S.sort.dir:-1}; render(); break;
     case 'photodel': if(!confirm('Retirer la photo ?')) return;
       if(v==='me'){ const d=clone(S.prof||myProfile()); delete d.photo; delete d.id; d.height=parseNum(d.height); d.updatedAt=Date.now(); if(await write('profiles/'+S.uid,d)){ S.prof=null; S.profDirty=false; render(); } }
@@ -1940,7 +1944,11 @@ document.addEventListener('change', async e=>{
   if(t.dataset.a==='feeseason'){ S.feeSeason=t.value; S.feeOpen=null; render(); return; }
   if(t.dataset.lvl){ const f=t.files&&t.files[0]; t.value=''; if(!f) return;
     let data; try{ data=await logoFromFile(f,{w:420,h:560}); }catch(err){ toast('Impossible de lire cette image. Formats acceptés : JPG, PNG, WebP, HEIC.'); return; }
-    if(await write('levels/'+t.dataset.lvl,{img:data})){ toast('Visuel du niveau '+t.dataset.lvl+' enregistré.'); render(); } return; }
+    if(await write('levels/'+t.dataset.lvl,Object.assign(stripId((S.levels||{})[t.dataset.lvl]),{img:data}))){ toast('Visuel du niveau '+t.dataset.lvl+' enregistré.'); render(); } return; }
+  if(t.dataset.lvlnom){ const n=t.dataset.lvlnom, cur=stripId((S.levels||{})[n]), v=t.value.trim().slice(0,40);       // nom du niveau (le visuel est garde)
+    if(v&&v!==LV[n].n) cur.nom=v; else delete cur.nom;
+    const ok=cur.img||cur.nom?await write('levels/'+n,cur):await remove('levels/'+n);
+    if(ok!==false){ toast('Nom du niveau '+n+' : '+nomNiveau(n)+'.'); render(); } return; }
   if(t.dataset.logo){ const f=t.files&&t.files[0]; t.value=''; if(!f) return;
     let data; try{ data=await logoFromFile(f); }catch(err){ toast('Impossible de lire cette image. Formats acceptés : JPG, PNG, WebP, HEIC.'); return; }
     const c=Object.assign({},DEFAULTS,S.settings||{},{logo:data,logoUrl:''}); if(await write('club/settings',c)){ toast('Logo enregistré.'); render(); } return; }
