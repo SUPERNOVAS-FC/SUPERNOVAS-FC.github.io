@@ -628,6 +628,37 @@ function render(fromData){
   else h=vDashboard();
   app.innerHTML=h;
   if(S.view==='reglages') resolveNames();
+  ambiance();
+}
+/* Ouverture d'un match joue : pluie de confettis si on a gagne, pluie d'emojis qui pleurent si on a perdu (rien pour un nul).
+   Une fois par ouverture (pas a chaque rafraichissement des donnees) ; rien si l'appareil demande moins d'animations. */
+function ambiance(){
+  const id=(S.view==='matchs'&&!S.editing&&!S.plan&&S.matchId)||null;
+  if(id===ambiance.vu) return; ambiance.vu=id; if(pluie.stop) pluie.stop();
+  const m=id&&S.matches.find(x=>x.id===id), r=m&&!m.planned?result(m):null;
+  if(r==='V') pluie(true); else if(r==='D') pluie(false);
+}
+function pluie(confettis){
+  try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  const c=document.createElement('canvas'), g=c.getContext('2d'); if(!g) return;
+  const dpr=Math.min(window.devicePixelRatio||1,2); let W=0,H=0;
+  c.setAttribute('aria-hidden','true'); c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999';
+  document.body.appendChild(c);
+  const taille=()=>{ W=innerWidth; H=innerHeight; c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); g.setTransform(dpr,0,0,dpr,0,0); }; taille(); addEventListener('resize',taille);
+  const COUL=['#22c55e','#facc15','#f97316','#3b82f6','#ec4899','#a855f7','#ffffff'], EMO=['😭','😢','😭','😿'];
+  const N=confettis?Math.min(180,Math.max(70,Math.round(W/7))):Math.min(42,Math.max(16,Math.round(W/30))), al=a=>a[Math.floor(Math.random()*a.length)];
+  const P=Array.from({length:N},()=>({x:Math.random()*W, y:-20-Math.random()*H*0.6, vy:H/(confettis?150:210)*(0.7+Math.random()*0.6), vx:(Math.random()-0.5)*1.2,
+    r:Math.random()*6.28, vr:(Math.random()-0.5)*0.25, s:confettis?6+Math.random()*6:24+Math.random()*18, c:al(COUL), e:al(EMO), o:Math.random()*6.28}));
+  const t0=performance.now(), DUREE=confettis?3800:4400; let raf=0;
+  const fin=()=>{ cancelAnimationFrame(raf); removeEventListener('resize',taille); c.remove(); pluie.stop=null; };
+  const image=t=>{ const age=t-t0; g.clearRect(0,0,W,H); g.globalAlpha=age>DUREE-900?Math.max(0,(DUREE-age)/900):1;
+    for(const p of P){ p.y+=p.vy; p.x+=p.vx+Math.sin(age/400+p.o)*(confettis?0.8:0.35); p.r+=p.vr;
+      g.save(); g.translate(p.x,p.y);
+      if(confettis){ g.rotate(p.r); g.fillStyle=p.c; g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); }
+      else{ g.rotate(Math.sin(age/500+p.o)*0.3); g.font=`${Math.round(p.s)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(p.e,0,0); }
+      g.restore(); }
+    if(age<DUREE) raf=requestAnimationFrame(image); else fin(); };
+  pluie.stop=fin; raf=requestAnimationFrame(image);
 }
 
 function filtersBar(){
@@ -820,7 +851,7 @@ async function importAnalyse(files){
   for(const j of J.joueurs.slice(0,40)){
     const nom=impTxt(j&&j.nom,40); if(!nom) continue;
     const r={present:true,min:impNum(j.min,200)??dur};
-    for(const k of ['goals','assists','shots','shotsOn']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; }
+    for(const k of ['goals','assists','shots','shotsOn','recoveries','losses','dribbles','blocks','fouls']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; }
     if(j.gk===true){ r.gk=true; r.gkMin=impNum(j.gkMin,200)??r.min; for(const k of ['saves','conceded']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; } }
     const p=findByName(nom); if(p&&!stats[p.id]) stats[p.id]=r; else unknown.push({nom,r});
   }
@@ -838,6 +869,24 @@ async function importAnalyse(files){
     _imp:{unknown,clips,avert,maillot:impTxt(M.maillot,30),absents:plan?Object.entries(plan.convoc||{}).filter(([pid,st])=>st==='oui'&&player(pid)&&!stats[pid]).map(([pid])=>pname(player(pid))):[]}};
   S.editDirty=true; go('matchs'); render(); window.scrollTo(0,0);
   toast(`Analyse chargée : ${Object.keys(stats).length} joueur(s) reconnu(s)${unknown.length?', '+unknown.length+' à associer':''}. Vérifie puis enregistre.`);
+}
+/* Envoi depuis Supernovas Studio (sur le PC du responsable) : le site vient chercher le bilan et les extraits
+   a l'adresse locale donnee dans #studio=..., uniquement sur 127.0.0.1 / localhost, puis ouvre l'import habituel. */
+async function importDepuisStudio(){
+  const m=/^#studio=(.+)$/.exec(location.hash||''); if(!m) return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!S.canEdit){ toast('Connecte-toi avec un compte responsable pour importer l’analyse.'); return; }
+  let base; try{ base=new URL(decodeURIComponent(m[1])); }catch(e){ return; }
+  if(base.protocol!=='http:'||!/^(127\.0\.0\.1|localhost)$/.test(base.hostname)){ toast('Adresse d’import refusée.'); return; }
+  try{
+    toast('Récupération de l’analyse depuis le Studio…');
+    const man=await (await fetch(base.href,{cache:'no-store'})).json(), files=[];
+    for(const f of (Array.isArray(man.fichiers)?man.fichiers:[]).slice(0,40)){
+      const u=new URL(String(f.url),base); if(u.origin!==base.origin) continue;
+      const b=await (await fetch(u.href,{cache:'no-store'})).blob(); files.push(new File([b],String(f.nom||'fichier').slice(0,80),{type:b.type}));
+    }
+    if(files.length) await importAnalyse(files); else toast('Le Studio n’a rien envoyé : calcule d’abord le bilan.');
+  }catch(e){ toast('Le Studio ne répond pas : vérifie qu’il est toujours ouvert sur ton PC, puis renvoie depuis le Studio.'); }
 }
 function vImportPanel(d){
   const I=d._imp; if(!I) return '';
@@ -2006,6 +2055,7 @@ async function boot(session){
   if(!mem){ S.auth='notmember'; render(); return; }
   S.canEdit=mem.role==='admin'; S.role=mem.role; S.canCoach=mem.role==='admin'||mem.role==='coach';
   await loadAll();
+  importDepuisStudio();
   if(!boot.sub){
     boot.sub=sb.channel('docs-club').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
       if(pl.eventType==='DELETE'){ const o=pl.old||{}; if(o.col) dropRow(o.col,o.id); }
