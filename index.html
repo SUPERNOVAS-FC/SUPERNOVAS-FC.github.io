@@ -10,7 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E⚽%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#000000">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Inter:wght@400;600;700;800&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,900&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F2F4EF; --surface:#FFFFFF; --surface-2:#E8EDE6; --ink:#13241C; --muted:#5A6C62; --line:#D8E0D6;
@@ -502,6 +502,16 @@ nav.bottom:empty{display:none}
 .g-pts{text-align:right;font-family:Anton,"Barlow Condensed",sans-serif;font-size:1.05rem;color:var(--muted)}
 .g-note{display:block;margin-top:4px;color:var(--muted);font-size:.74rem;line-height:1.3;max-width:280px}
 .g-aide{margin-top:8px}.g-aide summary{font-weight:500;font-size:.9rem;color:var(--muted)}
+
+.star.gimg{display:block;width:100%;padding:0;border:0;background:#07030B;cursor:pointer;line-height:0;border-radius:20px}
+.star.gimg img{width:100%;aspect-ratio:1080/1350;display:block;border-radius:20px}
+.star.side.gimg{width:200px}
+.carte-ov{align-items:center;padding:16px}
+.carte-box{width:min(100%,460px);display:flex;flex-direction:column;gap:12px}
+.carte-img{width:100%;aspect-ratio:1080/1350;border-radius:18px;background:#07030B;display:block;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.carte-act{justify-content:center}.carte-act .btn{min-width:130px;justify-content:center}
+button.g-chip{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.g-chip em{font-style:normal;font-size:.78rem;color:var(--muted);margin-left:4px}
 </style>
 </head>
 <body>
@@ -516,6 +526,7 @@ nav.bottom:empty{display:none}
 <nav class="bottom" id="bottom" aria-label="Navigation"></nav>
 <div id="toast" class="toast" hidden></div>
 <div id="sheet"></div>
+<div id="carte"></div>
 
 <script>
 window.addEventListener('error',e=>showFatal(e.message));
@@ -819,6 +830,7 @@ function render(fromData){
   app.innerHTML=h;
   if(S.view==='reglages') resolveNames();
   ambiance();
+  if(getSkin()==='gta') remplirCartes();
 }
 /* Ouverture d'un match joue : pluie de confettis si on a gagne, pluie d'emojis qui pleurent si on a perdu (rien pour un nul).
    Une fois par ouverture (pas a chaque rafraichissement des donnees) ; version plus douce si l'appareil demande moins d'animations (frequent sur telephone en economie d'energie). */
@@ -962,7 +974,7 @@ function vMatch(){
   h+=vVideoBlock(m);
   h+=`<section class="panel"><h3>Feuille de match</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Joueur</th><th>Min</th><th>Poids</th>${cols.map(d=>`<th title="${esc(d.l)}">${esc(d.s)}</th>`).join('')}</tr></thead><tbody>
     ${rows.map(({pid,r})=>{const w=weightAt(pid,m.date);return `<tr><td><button class="link" data-a="player" data-v="${pid}">${esc(pname(player(pid)))}</button>${r.gk?' <span class="muted small">(G)</span>':''}${m.motm===pid?' <span title="Homme du match">★</span>':''}</td><td>${nf(r.min)}</td><td>${w?nf(w.kg,1)+' kg':'—'}</td>${cols.map(d=>`<td>${nf(r[d.k],d.dec||d.rating?1:0)}</td>`).join('')}</tr>`;}).join('')}</tbody></table></div>`:'<p class="muted">Aucun joueur saisi sur ce match.</p>'}</section>`;
-  if(getSkin()==='gta'){ const pm=profilsMatch(m); if(pm.length) h+=`<section class="panel g-list"><h3>Profils du match</h3>${listeProfils(pm)}${aideH()}</section>`; }
+  if(getSkin()==='gta') h+=profilsMatchPanel(m);
   const kms=rows.filter(x=>isNum(x.r.km)).sort((x,y)=>y.r.km-x.r.km);
   if(kms.length){ const mx=kms[0].r.km; h+=`<section class="panel"><h3>Distance parcourue</h3>${kms.map(({pid,r})=>`<div class="cmp wide"><button class="link pl" data-a="player" data-v="${pid}">${avatar(pid,24)}<span>${esc(shortName(player(pid)))}</span></button><div class="cb"><i style="width:${100*r.km/mx}%"></i></div><b>${nf(r.km,2)} km</b></div>`).join('')}</section>`; }
   h+=vEvalBlock(m,rows);
@@ -1401,9 +1413,10 @@ function arcsSvg(n){
   return s;
 }
 function starCard(cls){
-  if(getSkin()==='gta'){ const t=profilsGta()[0]; if(t) return starGta(cls,t);
-    const m=dernierAnalyse(); if(!m) return ''; const b=profilsMatch(m)[0];
-    return starGta(cls,Object.assign({},b,{label:`Meilleur profil du match contre ${m.opponent||'adversaire'} · ${nf(b.pts,1)} pts`})); }
+  if(getSkin()==='gta'){ const t=profilsGta()[0]; let key;
+    if(t){ key='s:'+t.pid; enregistrerCarte(key,specSaison(t.pid)); }
+    else { const m=dernierAnalyse(); if(!m) return ''; const b=profilsMatch(m)[0]; key='m:'+m.id+':'+b.pid; enregistrerCarte(key,specMatch(m,b.pid)); }
+    return `<button class="star gimg ${cls}" data-a="carte" data-v="${esc(key)}" aria-label="Voir la carte en grand"><img data-carte="${esc(key)}" alt="Carte du meilleur profil"></button>`; }
   let s=starInfo(); if(!s) return '';
   s=Object.assign({},s,{lvl:Math.min(s.lvl,4)});
   const L=LV[s.lvl], p=player(s.pid);
@@ -1444,24 +1457,112 @@ function starGta(cls,s){
     <button class="link t2" data-a="player" data-v="${s.pid}">${esc(pname(p))}</button>
     <div class="t4">${s.label?esc(s.label):isNum(s.pts)?`Le plus recherché de la saison · ${nf(s.pts,1)} pts par match`:`${s.season}× meilleur buteur en championnat · série de ${s.best}`}</div></aside>`;
 }
-const chipH=(t,G,l,extra='')=>`<div class="g-chip" style="--gc:${G.c}"><span>${t}</span><div><b>${G.n}</b><i role="img" aria-label="${l} étoile${l>1?'s':''} sur 5">${etoiles(l)}</i></div>${extra}</div>`;
+const chipH=(t,G,l,extra='',key='')=>`<${key?`button data-a="carte" data-v="${esc(key)}"`:'div'} class="g-chip" style="--gc:${G.c}"><span>${t}</span><div><b>${G.n}</b><i role="img" aria-label="${l} étoile${l>1?'s':''} sur 5">${etoiles(l)}</i>${key?'<em>Voir la carte ›</em>':''}</div>${extra}</${key?'button':'div'}>`;
 function gtaChip(pid){
   const x=profilPts(pid); if(!x) return '';
-  if(x.ok){ const l=etoilesPts(x.pts); return chipH(`Profil de saison · ${nf(x.pts,1)} pts par match`,GP[Math.max(1,l)],l); }
+  if(x.ok){ const l=etoilesPts(x.pts); enregistrerCarte('s:'+pid,specSaison(pid)); return chipH(`Profil de saison · ${nf(x.pts,1)} pts par match`,GP[Math.max(1,l)],l,'','s:'+pid); }
   const note=`<small class="g-note">Pas encore de profil de saison : stats détaillées sur ${x.d} match${x.d>1?'s':''} sur ${x.n} (il en faut plus de 2 sur 5).</small>`, m=dernierAnalyse(pid);
   if(!m) return `<div class="g-chip" style="--gc:var(--muted)"><span>Profil criminel</span>${note}</div>`;
   const pts=ptsMatch(m,pid), l=etoilesPts(pts);
-  return chipH(`Dernier match analysé, contre ${esc(m.opponent||'adversaire')} · ${nf(pts,1)} pts`,GP[Math.max(1,l)],l,note);
+  enregistrerCarte('m:'+m.id+':'+pid,specMatch(m,pid));
+  return chipH(`Dernier match analysé, contre ${esc(m.opponent||'adversaire')} · ${nf(pts,1)} pts`,GP[Math.max(1,l)],l,note,'m:'+m.id+':'+pid);
 }
 /* Tableau (habillage GTA) : le profil de chaque joueur de la saison */
-function listeProfils(L){ return `<ol>${L.map(o=>{const G=GP[Math.max(1,o.lvl)];return `<li style="--gc:${G.c}"><button class="link pl" data-a="player" data-v="${o.pid}">${avatar(o.pid,30)}<span>${esc(shortName(o.p))}</span></button><span class="g-pn"><b>${G.n}</b><i role="img" aria-label="${o.lvl} étoile${o.lvl>1?'s':''} sur 5">${etoiles(o.lvl)}</i></span><span class="g-pts">${nf(o.pts,1)}</span></li>`;}).join('')}</ol>`; }
+function listeProfils(L,cle){ return `<ol>${L.map(o=>{const G=GP[Math.max(1,o.lvl)], k=cle(o); return `<li style="--gc:${G.c}"><button class="link pl" data-a="${k?'carte':'player'}" data-v="${esc(k||o.pid)}">${avatar(o.pid,30)}<span>${esc(shortName(o.p))}</span></button><span class="g-pn"><b>${G.n}</b><i role="img" aria-label="${o.lvl} étoile${o.lvl>1?'s':''} sur 5">${etoiles(o.lvl)}</i></span><span class="g-pts">${nf(o.pts,1)}</span></li>`;}).join('')}</ol>`; }
 function aideH(){ return `<details class="g-aide"><summary>Comment le profil est calculé</summary><p class="muted small">${PTS_AIDE}</p></details>`; }
 function profilsPanel(){
   const L=profilsGta();
-  if(L.length) return `<section class="panel g-list"><h3>Profils criminels</h3><p class="muted small" style="margin:-4px 0 4px">Saison, points par match</p>${listeProfils(L)}${aideH()}</section>`;
+  if(L.length){ enregistrerCarte('rs',specRecap(L,'Profils de la saison','Points par match sur la saison',`Saison ${seasonStart().slice(0,4)}-${+seasonStart().slice(0,4)+1}`));
+    return `<section class="panel g-list"><div class="sec-h"><h3>Profils criminels</h3><button class="btn sm" data-a="carte" data-v="rs">Partager</button></div><p class="muted small" style="margin:-4px 0 4px">Saison, points par match. Touche un joueur pour voir sa carte.</p>${listeProfils(L,o=>enregistrerCarte('s:'+o.pid,specSaison(o.pid))&&'s:'+o.pid)}${aideH()}</section>`; }
   const m=dernierAnalyse(); if(!m) return '';
-  return `<section class="panel g-list"><h3>Profils criminels</h3><p class="muted small" style="margin:-4px 0 4px">Pas encore de profils de saison : il faut les stats détaillées sur plus de 2 matchs sur 5. Profils du dernier match analysé, contre ${esc(m.opponent||'adversaire')} (${fdate(m.date,{day:'numeric',month:'short'})}) :</p>${listeProfils(profilsMatch(m))}${aideH()}</section>`;
+  return profilsMatchPanel(m,`Pas encore de profils de saison (il faut les stats détaillées sur plus de 2 matchs sur 5). Dernier match analysé, contre ${esc(m.opponent||'adversaire')} (${fdate(m.date,{day:'numeric',month:'short'})}).`);
 }
+function profilsMatchPanel(m,txt){
+  const pm=profilsMatch(m); if(!pm.length) return '';
+  const rk='rm:'+m.id; enregistrerCarte(rk,specRecap(pm,'Profils du match','Points par joueur sur ce match',`${m.scoreFor??'–'}–${m.scoreAgainst??'–'} contre ${m.opponent||'adversaire'} · ${fdLong(m.date)}`));
+  return `<section class="panel g-list"><div class="sec-h"><h3>${txt?'Profils criminels':'Profils du match'}</h3><button class="btn sm" data-a="carte" data-v="${esc(rk)}">Partager</button></div><p class="muted small" style="margin:-4px 0 4px">${txt?txt+' ':''}Touche un joueur pour voir sa carte.</p>${listeProfils(pm,o=>enregistrerCarte('m:'+m.id+':'+o.pid,specMatch(m,o.pid))&&'m:'+m.id+':'+o.pid)}${aideH()}</section>`;
+}
+
+/* ----- Cartes « profil » en image (habillage GTA) : dessinees dans un canvas 1080 x 1350, affichees telles quelles
+   et partageables (WhatsApp...). Carte d'un joueur (match ou saison) et classement d'un match ou de la saison. ----- */
+const CARTES={}, IMGC={};
+const CPAL=[['#0A0612','#2A1840','#6A4A8A'],['#1B0B33','#6A1E6E','#FF8A3D'],['#1A0A2A','#7A1B55','#FF6A3D'],['#1A0718','#8A1240','#FF3D5A'],['#0A0208','#5A0A2A','#FF2E63'],['#06020A','#4A0018','#E0103C']];
+function fdLong(d){ return fdate(d,{day:'numeric',month:'long',year:'numeric'}); }
+function bilanBallons(r){ return (r.recoveries||0)-(r.losses||0); }
+function specMatch(m,pid){ const r=rec(m,pid); if(!detaille(r)) return null; const pts=ptsMatch(m,pid,r), b=bilanBallons(r);
+  const ch=r.gk?[[r.saves||0,'arrêts'],[r.conceded||0,'encaissés'],[r.goals||0,(r.goals||0)>1?'buts':'but'],[(b>0?'+':'')+b,'bilan ballons']]
+    :[[r.goals||0,(r.goals||0)>1?'buts':'but'],[r.assists||0,(r.assists||0)>1?'passes D.':'passe D.'],[r.shotsOn||0,'tirs cadrés'],[(b>0?'+':'')+b,'bilan ballons']];
+  return {k:'carte',nom:pname(player(pid)),lvl:etoilesPts(pts),pts,t1:'Profil du match',t2:`${cfg().clubName} ${m.scoreFor??'–'}–${m.scoreAgainst??'–'} ${m.opponent||'adversaire'} · ${fdLong(m.date)}`,ch}; }
+function specSaison(pid){ const x=profilPts(pid); if(!x||!x.ok) return null; let g=0,a=0,b=0;
+  for(const m of played()){ if(m.date<seasonStart()) continue; const r=rec(m,pid); if(!r) continue; g+=r.goals||0; a+=r.assists||0; if(detaille(r)) b+=bilanBallons(r); }
+  const y=+seasonStart().slice(0,4);
+  return {k:'carte',nom:pname(player(pid)),lvl:etoilesPts(x.pts),pts:x.pts,t1:'Profil de la saison',t2:`${cfg().clubName} · saison ${y}-${y+1} · ${x.n} match${x.n>1?'s':''}`,ch:[[g,g>1?'buts':'but'],[a,a>1?'passes D.':'passe D.'],[x.n,x.n>1?'matchs':'match'],[(b>0?'+':'')+b,'bilan ballons']],parMatch:1}; }
+function specRecap(L,titre,sous,t2){ return {k:'recap',titre,sous,t1:cfg().clubName,t2,rows:L.slice(0,10).map(o=>[pname(o.p),o.lvl,o.pts])}; }
+function enregistrerCarte(key,spec){ if(spec) CARTES[key]=spec; return spec; }
+async function dessinerCarte(spec){
+  const id=JSON.stringify(spec); if(IMGC[id]) return IMGC[id];
+  try{ await Promise.all([document.fonts.load('italic 900 100px Inter'),document.fonts.load('800 30px Inter'),document.fonts.load('500 26px Inter')]); }catch(e){}
+  const W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  const F=(w,px,it)=>`${it?'italic ':''}${w} ${px}px Inter, "Segoe UI", Roboto, sans-serif`;
+  const sp=(t,x,y,e,al)=>{ const ws=[...t].map(ch=>g.measureText(ch).width), w=ws.reduce((a,v)=>a+v+e,0)-e; let cx=al==='center'?x-w/2:al==='right'?x-w:x; g.textAlign='left'; [...t].forEach((ch,i)=>{ g.fillText(ch,cx,y); cx+=ws[i]+e; }); };
+  const fit=(t,w,px,max,it=1)=>{ do{ g.font=F(w,px,it); px-=4; }while(g.measureText(t).width>max&&px>20); };
+  const rr=(x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const star=(cx,cy,R)=>{ g.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, q=i%2?R*.45:R; g.lineTo(cx+q*Math.cos(a),cy+q*Math.sin(a)); } g.closePath(); g.fill(); };
+  const palm=new Path2D(PALM.match(/d="([^"]+)"/g).map(x=>x.slice(3,-1)).join(' '));
+  const recap=spec.k==='recap', skyH=recap?560:860, sunY=recap?470:700, pal=recap?['#06020A','#3B0F55','#FF3D8B']:CPAL[spec.lvl];
+  g.fillStyle='#07030B'; g.fillRect(0,0,W,H);
+  let gr=g.createLinearGradient(0,0,0,skyH); gr.addColorStop(0,pal[0]); gr.addColorStop(.55,pal[1]); gr.addColorStop(1,pal[2]); g.fillStyle=gr; g.fillRect(0,0,W,skyH);
+  const o=document.createElement('canvas'); o.width=W; o.height=skyH; const og=o.getContext('2d');
+  gr=og.createLinearGradient(0,sunY-250,0,sunY+250); gr.addColorStop(0,'#FFE9A0'); gr.addColorStop(.55,'#FF7A45'); gr.addColorStop(1,'#FF2E63'); og.fillStyle=gr; og.beginPath(); og.arc(540,sunY,250,0,Math.PI*2); og.fill();
+  og.globalCompositeOperation='destination-out'; for(let k=0;k<7;k++) og.fillRect(0,sunY-128+k*21,W,3+k*1.7); g.drawImage(o,0,0);
+  g.fillStyle='#120616'; g.fillRect(0,sunY,W,skyH-sunY);
+  for(let i=0;i<8;i++){ g.globalAlpha=Math.max(0,.55-i*.06); g.fillStyle='#FF7A45'; g.fillRect(540-230+i*18,sunY+14+i*16,460-i*36,5); } g.globalAlpha=1;
+  g.fillStyle='#07030B'; for(const [x,y,k] of [[-30,sunY-330,2.9],[760,sunY-400,3.4],[980,sunY-170,1.6]]){ g.save(); g.translate(x,y); g.scale(k,k); g.fill(palm); g.restore(); }
+  gr=g.createLinearGradient(0,skyH-260,0,skyH); gr.addColorStop(0,'rgba(7,3,11,0)'); gr.addColorStop(1,'#07030B'); g.fillStyle=gr; g.fillRect(0,skyH-260,W,260);
+  const lg=clubLogo(); let tx=56;
+  if(lg&&lg.startsWith('data:')){ try{ const im=new Image(); im.src=lg; await im.decode(); g.drawImage(im,56,44,96,96); tx=174; }catch(e){} }
+  g.fillStyle='#FFF3F8'; g.font=F(800,30); sp(spec.t1.toUpperCase(),tx,86,4.2); g.fillStyle='#F2D9E6'; g.font=F(500,26); g.textAlign='left'; g.fillText(spec.t2,tx,124,W-tx-56);
+  const C=(GP[Math.max(1,spec.lvl||1)]||GP[1]).c;
+  if(!recap){
+    g.save(); g.translate(56,236); g.rotate(-4*Math.PI/180); g.strokeStyle='#FFF'; g.lineWidth=3; rr(0,0,282,64,10); g.stroke(); g.fillStyle='#FFF'; g.font=F(800,30); sp('RECHERCHÉ',22,44,9); g.restore();
+    g.save(); g.translate(1024,226); g.rotate(6*Math.PI/180); const pt=nf(spec.pts,1); g.font=F(900,46,1); const wp=g.measureText(pt).width; g.font=F(800,24); const wl=g.measureText(spec.parMatch?'PTS/MATCH':'PTS').width; const bw=wp+wl+66;
+    gr=g.createLinearGradient(-bw,0,0,0); gr.addColorStop(0,'#FF3D8B'); gr.addColorStop(.6,'#FF7A45'); gr.addColorStop(1,'#FFC24B'); g.shadowColor='rgba(255,61,139,.45)'; g.shadowBlur=30; g.fillStyle=gr; rr(-bw,0,bw,76,20); g.fill(); g.shadowBlur=0;
+    g.fillStyle='#1A0610'; g.font=F(900,46,1); g.textAlign='left'; g.fillText(pt,-bw+26,56); g.font=F(800,24); g.fillText(spec.parMatch?'PTS/MATCH':'PTS',-bw+26+wp+8,56); g.restore();
+    const nom=spec.nom.toUpperCase(); fit(nom,900,190,980); g.textAlign='center';
+    g.fillStyle='rgba(0,0,0,.55)'; g.fillText(nom,540,553);
+    gr=g.createLinearGradient(0,400,0,550); gr.addColorStop(0,'#FFFFFF'); gr.addColorStop(.45,'#FFE1EE'); gr.addColorStop(1,'#FF9AC4'); g.shadowColor='rgba(255,46,99,.55)'; g.shadowBlur=30; g.fillStyle=gr; g.fillText(nom,540,545); g.shadowBlur=0;
+    g.fillStyle='#F3C9DA'; g.font=F(700,28); sp('PROFIL CRIMINEL',540,912,9,'center');
+    const pn=GP[Math.max(1,spec.lvl)].n.toUpperCase(); fit(pn,900,118,1000); g.textAlign='center';
+    g.fillStyle='rgba(63,227,208,.55)'; g.fillText(pn,546,1030); g.fillStyle='rgba(255,30,60,.55)'; g.fillText(pn,534,1030);
+    g.shadowColor=C; g.shadowBlur=40; g.fillStyle=C; g.fillText(pn,540,1030); g.shadowBlur=0;
+    for(let k=0;k<5;k++){ const on=k<spec.lvl; g.fillStyle=on?C:'rgba(255,255,255,.18)'; g.shadowColor=C; g.shadowBlur=on?18:0; star(540+(k-2)*92,1098,34); } g.shadowBlur=0;
+    spec.ch.forEach(([v,l],i)=>{ const x=56+i*(230+16); g.fillStyle='rgba(255,255,255,.06)'; rr(x,1170,230,118,22); g.fill(); g.strokeStyle='rgba(255,61,139,.35)'; g.lineWidth=2; g.stroke();
+      g.fillStyle='#FFF3F8'; g.textAlign='center'; g.font=F(900,60,1); g.fillText(String(v),x+115,1236); g.fillStyle='#E6CFE0'; g.font=F(600,22); g.fillText(l,x+115,1270); });
+  } else {
+    g.textAlign='center'; const tt=spec.titre.toUpperCase(); fit(tt,900,92,960);
+    g.fillStyle='rgba(0,0,0,.6)'; g.fillText(tt,540,292); gr=g.createLinearGradient(100,0,980,0); gr.addColorStop(0,'#FF3D8B'); gr.addColorStop(.55,'#FF7A45'); gr.addColorStop(1,'#FFC24B'); g.fillStyle=gr; g.fillText(tt,540,286);
+    g.fillStyle='#FBE3EE'; g.font=F(700,30); sp(spec.sous.toUpperCase(),540,340,6,'center');
+    const n=Math.max(1,spec.rows.length), top=392, rh=Math.min(78,Math.floor((H-top-120)/n)), bh=n*rh+28;
+    g.fillStyle='rgba(14,7,24,.82)'; rr(56,top,968,bh,30); g.fill(); g.strokeStyle='rgba(255,61,139,.3)'; g.lineWidth=2; g.stroke();
+    spec.rows.forEach(([nm,l,pt],i)=>{ const y=top+14+i*rh, cy=y+rh/2, cc=GP[Math.max(1,l)].c;
+      if(i){ g.fillStyle='rgba(255,255,255,.07)'; g.fillRect(90,y,900,2); }
+      g.textAlign='left'; g.fillStyle='#8E7AA6'; g.font=F(900,38,1); g.fillText(String(i+1),90,cy+14);
+      g.fillStyle='#FFF3F8'; fit(nm.toUpperCase(),900,48,380); g.textAlign='left'; g.fillText(nm.toUpperCase(),150,cy+17);
+      g.textAlign='right'; g.font=F(900,36,1); g.shadowColor=cc; g.shadowBlur=16; g.fillStyle=cc; g.fillText(GP[Math.max(1,l)].n.toUpperCase(),860,cy+4); g.shadowBlur=0;
+      for(let k=0;k<5;k++){ g.fillStyle=k<l?cc:'rgba(255,255,255,.18)'; star(860-4*30+k*30-12,cy+22,11); }
+      g.textAlign='right'; g.fillStyle='#F3D6E4'; g.font=F(900,46,1); g.fillText(nf(pt,1),990,cy+16); });
+    g.fillStyle='#BFA7CF'; g.font=F(500,21); g.textAlign='center'; g.fillText('3 pts par but · 2 par passe D. · 0,5 par tir cadré, contre ou arrêt · ±0,5 par ballon récupéré ou perdu',540,H-56,980);
+  }
+  return IMGC[id]=c.toDataURL('image/png');
+}
+async function remplirCartes(){ for(const im of document.querySelectorAll('img[data-carte]')){ const sp=CARTES[im.dataset.carte]; if(!sp) continue; const u=await dessinerCarte(sp); if(im.isConnected&&im.getAttribute('src')!==u) im.src=u; } }
+function ouvrirCarte(key){ const sp=CARTES[key]; if(!sp) return; S.carte=key; afficherCarte(); }
+async function afficherCarte(){ const el=document.getElementById('carte'); if(!el) return; if(!S.carte){ el.innerHTML=''; return; }
+  const sp=CARTES[S.carte]; el.innerHTML=`<div class="ov carte-ov" data-a="cartefermer"><div class="carte-box"><img class="carte-img" alt="${esc(sp.k==='recap'?sp.titre:'Profil de '+sp.nom)}" data-carte="${esc(S.carte)}"><div class="row carte-act"><button class="btn primary" data-a="cartepartager">Partager</button><button class="btn" data-a="cartefermer" data-x="1">Fermer</button></div></div></div>`;
+  remplirCartes(); }
+async function partagerCarte(){ const sp=CARTES[S.carte]; if(!sp) return; const u=await dessinerCarte(sp), nom=(sp.k==='recap'?'profils':'profil-'+sp.nom).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.png';
+  try{ const f=new File([await (await fetch(u)).blob()],nom,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=u; a.download=nom; document.body.appendChild(a); a.click(); a.remove(); }
 
 /* ----- Photos ----- */
 const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -2106,7 +2207,7 @@ function leaveGuard(){
 }
 function nav(token){ if(!leaveGuard()) return; S.menu=false; route(token); go(token); render(); const pd=token.startsWith('j-')&&document.getElementById('pdetail'); if(pd) window.scrollTo(0,pd.getBoundingClientRect().top+window.scrollY-72); else window.scrollTo(0,0); }
 window.addEventListener('hashchange',()=>{ route(location.hash.slice(1)); render(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.menu){ S.menu=false; renderNav(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.carte){ S.carte=null; afficherCarte(); return; } if(e.key==='Escape'&&S.menu){ S.menu=false; renderNav(); } });
 
 /* ---------- Événements ---------- */
 document.addEventListener('click', async e=>{
@@ -2350,6 +2451,9 @@ document.addEventListener('click', async e=>{
   if(a==='menu'){ S.menu=!S.menu; renderNav(); }
   if(a==='menuclose'&&(e.target===b||b.dataset.x)){ S.menu=false; renderNav(); }
   if(a==='lball'){ S.lbAll=!S.lbAll; render(); }
+  if(a==='carte'){ ouvrirCarte(b.dataset.v); }
+  if(a==='cartefermer'&&(e.target===b||b.dataset.x)){ S.carte=null; afficherCarte(); }
+  if(a==='cartepartager'){ partagerCarte(); }
   if(a==='logout'){ if(!leaveGuard()) return; await sb.auth.signOut(); location.hash=''; location.reload(); }
   if(a==='login'||a==='signup'){
     const email=document.getElementById('au-email').value.trim().toLowerCase(), password=document.getElementById('au-pass').value;
