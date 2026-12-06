@@ -305,6 +305,7 @@ input[type=range]{width:100%;accent-color:var(--bib);min-height:32px}
 
 [data-skin] nav.bottom button[aria-current="page"],[data-skin] nav.tabs button[aria-current="page"]{color:var(--turf)}
 [data-skin] .dot{color:#0A0A0A}
+.ytlien{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:8px;margin:-8px;border-radius:12px}.ytlien:hover{background:rgba(127,127,127,.12)}.ytlien .vg{flex:none;width:120px;aspect-ratio:16/9;border-radius:8px;background:#111 center/cover no-repeat;position:relative}.ytlien .vg::after{content:'\25B6';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:20px;text-shadow:0 1px 6px rgba(0,0,0,.8)}.ytlien b{display:block}.ytlien .muted{display:block;font-size:.85em;line-height:1.35;margin-top:2px}.compil{width:100%;max-width:720px;border-radius:12px;background:#000;aspect-ratio:16/9;display:block}.buts-l{display:flex;flex-direction:column}.buts-l .bl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(127,127,127,.18)}.buts-l .bl:first-child{border-top:0}.buts-l .mn{min-width:34px;font-variant-numeric:tabular-nums;opacity:.7}.buts-l .qui{flex:1;min-width:0}.buts-l .adv{opacity:.6}.buts-l .btn{white-space:nowrap}a.btn{text-decoration:none;color:var(--ink)}a.btn.primary{color:var(--on-bib)}
 .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.clip video{width:100%;border-radius:12px;background:#000;aspect-ratio:16/9}.clip .spread{margin-top:6px;gap:6px}.yt{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 
 /* ===== Refonte 12/2026 : sombre épuré aux couleurs du logo (noir, rouge, blanc), pensée d'abord pour le téléphone ===== */
@@ -942,7 +943,7 @@ function vDashboard(){
 }
 
 function vMatches(){
-  let h=`<div class="stack"><div class="spread"><h2>Matchs</h2>${S.canEdit&&S.players.length?'<div class="row acts"><label class="btn" title=""Choisis import_site.json et les extraits MP4 du dossier extraits_pour_le_site">Importer une analyse vidéo<input type="file" multiple accept=".json,application/json,video/mp4" data-impa="1" hidden></label><button class="btn" data-a="newplan">Prévoir un match</button><button class="btn primary" data-a="newmatch">+ Saisir un match joué</button></div>':''}</div>`;
+  let h=`<div class="stack"><div class="spread"><h2>Matchs</h2>${S.canEdit&&S.players.length?'<div class="row acts"><label class="btn" title="Choisis import_site.json (et compilation_buts.mp4 si tu veux l’envoyer)">Importer une analyse vidéo<input type="file" multiple accept=".json,application/json,video/mp4" data-impa="1" hidden></label><button class="btn" data-a="newplan">Prévoir un match</button><button class="btn primary" data-a="newmatch">+ Saisir un match joué</button></div>':''}</div>`;
   h+=leagueLink();
   const up=upcoming();
   if(up.length) h+=`<section><h3 style="margin-bottom:8px">À venir</h3><div class="mlist">${up.map(m=>{const c=convCounts(m);return `<button class="mrow" data-a="match" data-v="${m.id}">
@@ -968,8 +969,8 @@ function vMatch(){
   if(m.planned) return vPlanned(m);
   const rows=Object.keys(m.stats||{}).map(pid=>({pid,r:rec(m,pid)})).filter(x=>x.r).sort((a,b)=>pname(player(a.pid)).localeCompare(pname(player(b.pid)),'fr'));
   const cols=statCols(false), gcols=statCols(true), gks=rows.filter(x=>x.r.gk);
-  const aVid=!!(ytId(m.videoUrl)||(m.clips||[]).length);
-  let h=`<div class="stack"><div class="spread"><div class="row" style="gap:4px"><button class="btn ghost" data-a="back">‹ Matchs</button>${aVid?'<button class="btn sm" data-a="tovideo">▶ Vidéo</button>':''}</div>
+  const yid=ytId(m.videoUrl), aVid=!!(yid||(m.compil&&m.compil.url)||(m.goals||[]).length);
+  let h=`<div class="stack"><div class="spread"><div class="row" style="gap:4px"><button class="btn ghost" data-a="back">‹ Matchs</button>${yid?`<a class="btn sm" href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">▶ Vidéo 360°</a>`:aVid?'<button class="btn sm" data-a="tovideo">▶ Buts</button>':''}</div>
     ${S.canEdit?`<div class="row"><button class="btn sm" data-a="editmatch" data-v="${m.id}">Modifier</button><button class="btn sm danger" data-a="delmatch" data-v="${m.id}">Supprimer</button></div>`:''}</div>`;
   h+=vBoard(m);
   h+=`<section class="panel"><h3>Feuille de match</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Joueur</th><th>Min</th><th>Poids</th>${cols.map(d=>`<th title="${esc(d.l)}">${esc(d.s)}</th>`).join('')}</tr></thead><tbody>
@@ -992,26 +993,28 @@ function clipCard(m,c,showWho){
   return `<div class="clip">${clipUrlOk(c.url)?`<video controls preload="metadata" playsinline src="${esc(c.url)}"></video>`:'<p class="muted small">Extrait indisponible.</p>'}
     <div class="spread small">${who}<span class="muted">${isNum(c.min)?c.min+'’':''}</span>${S.canEdit?`<button class="btn sm danger" data-a="delclip" data-v="${m.id}|${c.id}" aria-label="Supprimer l’extrait">×</button>`:''}</div></div>`;
 }
+function ytBut(m,g){ const id=ytId(m.videoUrl); if(!id||!isNum(g.s)) return ''; const t=Math.max(0,Math.round(g.s+(isNum(m.ytDecalage)?m.ytDecalage:0)-15));   // 15 s avant le but
+  return `https://www.youtube.com/watch?v=${id}&t=${t}s`; }
+function butsListe(m,pid){ const G=(Array.isArray(m.goals)?m.goals:[]).filter(g=>!pid||g.pid===pid);
+  if(!G.length) return '';
+  return `<div class="buts-l">${G.map(g=>{ const u=ytBut(m,g), qui=g.nous?(g.pid&&player(g.pid)?shortName(player(g.pid)):(g.nom||'But')):(m.opponent||'Adversaire');
+    const pass=g.nous&&g.pass?` <span class="muted small">(passe de ${esc(g.passPid&&player(g.passPid)?shortName(player(g.passPid)):g.pass)})</span>`:'';
+    return `<div class="bl${g.nous?'':' adv'}"><span class="mn">${isNum(g.min)?g.min+'’':''}</span><span class="qui">${pid?`<button class="link" data-a="match" data-v="${m.id}">${esc(m.opponent||'Match')} · ${esc(fdate(m.date,{day:'numeric',month:'short'}))}</button>`:esc(qui)+pass}</span>${u?`<a class="btn sm${g.nous?' primary':''}" href="${u}" target="_blank" rel="noopener">▶ Voir le but</a>`:''}</div>`; }).join('')}</div>`; }
 function vVideoBlock(m){
-  const id=ytId(m.videoUrl), clips=(m.clips||[]).slice().sort((a,b)=>(a.min||0)-(b.min||0));
-  if(!id&&!clips.length&&!S.canEdit) return '';
-  const ps=Object.keys(m.stats||{}).map(pid=>player(pid)).filter(Boolean);
+  const id=ytId(m.videoUrl), compil=m.compil&&clipUrlOk(m.compil.url)?m.compil.url:'', liste=butsListe(m);
+  if(!id&&!compil&&!liste&&!S.canEdit) return '';
   let h=`<section class="panel"><h3>Vidéo du match</h3>`;
-  h+=id?`<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${id}" title="Vidéo du match" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+  h+=id?`<a class="ytlien" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="vg" style="background-image:url('https://i.ytimg.com/vi/${id}/mqdefault.jpg')"></span><span><b>Regarder le match sur YouTube</b><span class="muted small">En 360° : tourne la vue avec la souris ou en bougeant le téléphone.</span></span></a>`
        :`<p class="muted">${m.videoUrl?'Lien non reconnu : utilise un lien YouTube (youtube.com ou youtu.be).':'Pas encore de vidéo.'}${S.canEdit?' Ajoute le lien YouTube via « Modifier ».':''}</p>`;
-  if(clips.length) h+=`<h3 style="margin-top:16px">Buts</h3><div class="clips">${clips.map(c=>clipCard(m,c,true)).join('')}</div>`;
-  if(S.canEdit&&!S.local) h+=`<details style="margin-top:14px"><summary class="btn ghost sm">Ajouter un extrait de but</summary><div class="fields" style="margin-top:10px">
-    <label class="f">Buteur<select id="clip-p">${ps.map(p=>`<option value="${p.id}">${esc(pname(p))}</option>`).join('')}</select></label>
-    <label class="f">Minute<input id="clip-min" inputmode="numeric" placeholder="ex. 12"></label>
-    <label class="f">Fichier MP4 (50 Mo max)<input id="clip-file" type="file" accept="video/mp4"></label></div>
-    <button class="btn" data-a="addclip" data-v="${m.id}">Enregistrer l’extrait</button></details>`;
+  if(compil) h+=`<h3 style="margin-top:16px">Compilation des buts</h3><video class="compil" controls preload="metadata" playsinline src="${esc(compil)}"></video>`;
+  if(liste) h+=`<h3 style="margin-top:16px">Les buts</h3>${liste}${id?'<p class="muted small" style="margin:6px 0 0">« Voir le but » ouvre la vidéo YouTube 15 s avant le but.</p>':''}`;
   return h+'</section>';
 }
 function vGoalClips(pid){
-  const L=[]; for(const m of S.matches) for(const c of (m.clips||[])) if(c.pid===pid&&clipUrlOk(c.url)) L.push({m,c});
-  L.sort((a,b)=>String(b.m.date).localeCompare(String(a.m.date))||(a.c.min||0)-(b.c.min||0));
-  if(!L.length) return '';
-  return `<section class="panel"><h3>Buts en vidéo (${L.length})</h3><div class="clips">${L.map(({m,c})=>clipCard(m,c,false)).join('')}</div></section>`;
+  const M=S.matches.filter(m=>(m.goals||[]).some(g=>g.nous&&g.pid===pid)&&ytId(m.videoUrl)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if(!M.length) return '';
+  const n=M.reduce((a,m)=>a+m.goals.filter(g=>g.nous&&g.pid===pid).length,0);
+  return `<section class="panel"><h3>Ses buts en vidéo (${n})</h3>${M.map(m=>butsListe(m,pid)).join('')}</section>`;
 }
 async function addClip(mid){
   const m=S.matches.find(x=>x.id===mid), f=document.getElementById('clip-file').files[0], pid=document.getElementById('clip-p').value;
@@ -1063,18 +1066,14 @@ async function importAnalyse(files){
     if(j.gk===true){ r.gk=true; r.gkMin=impNum(j.gkMin,200)??r.min; for(const k of ['saves','conceded','penSaved']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; } }
     const p=findByName(nom); if(p&&!stats[p.id]) stats[p.id]=r; else unknown.push({nom,r});
   }
-  const mp4=files.filter(f=>/\.mp4$/i.test(f.name)), clips=[], avert=(Array.isArray(J.avertissements)?J.avertissements:[]).slice(0,30).map(x=>impTxt(x,200)).filter(Boolean);
-  for(const b of (Array.isArray(J.buts)?J.buts:[]).slice(0,40)){
-    if(!b||b.nous!==true) continue;
-    const ex=impTxt(b.extrait,60), f=ex?mp4.find(x=>x.name===ex):null, nom=impTxt(b.buteur,40), min=impNum(b.minute,200);
-    if(ex&&!f) avert.push(`Extrait ${ex} (but de ${nom||'?'}${min?' à '+min+'’':''}) non choisi : il ne sera pas envoyé.`);
-    if(f) clips.push({nom,min,file:f,ex});
-  }
+  const clips=[], avert=(Array.isArray(J.avertissements)?J.avertissements:[]).slice(0,30).map(x=>impTxt(x,200)).filter(Boolean);
+  const goals=(Array.isArray(J.buts)?J.buts:[]).slice(0,60).filter(b=>b&&typeof b==='object').map(b=>({s:impNum(b.seconde_video,6*3600),min:impNum(b.minute,200),nous:b.nous===true,nom:b.nous===true?impTxt(b.buteur,40):'',pass:b.nous===true?impTxt(b.passeur,40):''}));
+  const compilF=files.find(f=>/^compilation_buts\.mp4$/i.test(f.name))||null;   // la compilation remplace les extraits de chaque but
   const type=TYPES[M.type]?M.type:((base&&base.type)||'championnat'), vurl=impTxt(M.videoUrl,200);
   S.view='matchs'; S.matchId=null;
   S.editing={id:base?base.id:rid(),date,time:(base&&base.time)||impTxt(M.time,5),opponent:opp||(base&&base.opponent)||'',type,place:impTxt(M.place,80)||(base&&base.place)||'',
-    scoreFor:impNum(M.scoreFor,99)??0,scoreAgainst:impNum(M.scoreAgainst,99)??0,duration:dur,stats,convoc:(base&&base.convoc)||{},motm:null,videoUrl:vurl||(base&&base.videoUrl)||'',clips:(base&&base.clips)||[],_new:!base,
-    _imp:{unknown,clips,avert,maillot:impTxt(M.maillot,30),absents:plan?Object.entries(plan.convoc||{}).filter(([pid,st])=>st==='oui'&&player(pid)&&!stats[pid]).map(([pid])=>pname(player(pid))):[]}};
+    scoreFor:impNum(M.scoreFor,99)??0,scoreAgainst:impNum(M.scoreAgainst,99)??0,duration:dur,stats,convoc:(base&&base.convoc)||{},motm:null,videoUrl:vurl||(base&&base.videoUrl)||'',clips:(base&&base.clips)||[],goals,compil:(base&&base.compil)||null,ytDecalage:isNum(M.ytDecalage)&&Math.abs(M.ytDecalage)<=3600?Math.round(M.ytDecalage):0,_new:!base,
+    _imp:{unknown,clips,compilF,avert,maillot:impTxt(M.maillot,30),absents:plan?Object.entries(plan.convoc||{}).filter(([pid,st])=>st==='oui'&&player(pid)&&!stats[pid]).map(([pid])=>pname(player(pid))):[]}};
   S.editDirty=true; go('matchs'); render(); window.scrollTo(0,0);
   toast(`Analyse chargée : ${Object.keys(stats).length} joueur(s) reconnu(s)${unknown.length?', '+unknown.length+' à associer':''}. Vérifie puis enregistre.`);
 }
@@ -1103,6 +1102,7 @@ function vImportPanel(d){
   if(I.unknown.length) h+=`<p class="sub">Prénoms non reconnus dans l’effectif</p>${I.unknown.map((u,i)=>`<div class="row" style="align-items:center;margin:6px 0"><b style="min-width:110px">${esc(u.nom)}</b><span class="muted small">${u.r.min} min${u.r.goals?', '+u.r.goals+' but(s)':''}</span>
     <select data-impmap="${i}" aria-label="Associer ${esc(u.nom)} à un joueur"><option value="">Associer à…</option>${opts}</select><button class="btn sm" data-a="impnew" data-v="${i}">Créer la fiche « ${esc(u.nom)} »</button></div>`).join('')}`;
   if(I.absents.length) h+=`<p class="small warn">Convoqués présents mais absents de l’analyse : ${esc(I.absents.join(', '))}. Coche-les plus bas s’ils ont joué.</p>`;
+  if(I.compilF) h+=`<p class="small">Compilation des buts : ${(I.compilF.size/1048576).toFixed(1)} Mo${I.compilF.size>50*1048576?' <span class="warn">trop lourde, ne sera pas envoyée</span>':', envoyée à l’enregistrement'}.</p>`;
   if(I.clips.length) h+=`<p class="sub">Extraits de buts à envoyer</p><ul class="small">${I.clips.map(c=>`<li>${esc(c.nom||'Buteur ?')}${c.min?' · '+c.min+'’':''} · ${esc(c.ex)} (${(c.file.size/1048576).toFixed(1)} Mo)${c.file.size>50*1048576?' <span class="warn">trop lourd, ne sera pas envoyé</span>':''}</li>`).join('')}</ul>`;
   if(I.avert.length) h+=`<p class="sub">À vérifier</p><ul class="small">${I.avert.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   return h+'</section>';
@@ -1110,6 +1110,14 @@ function vImportPanel(d){
 function impAssign(i,pid){
   const d=S.editing, I=d&&d._imp, u=I&&I.unknown[i]; if(!u||!pid) return;
   d.stats[pid]=Object.assign({},u.r); (I.names=I.names||{})[normNom(u.nom)]=pid; I.unknown.splice(i,1); S.editDirty=true; render();
+}
+async function impCompil(id,d){
+  const f=d._imp&&d._imp.compilF; if(!f||f.size>50*1048576) return null;
+  if(S.local||!sb){ toast('Mode essai : la compilation n’est pas envoyée.'); return null; }
+  toast('Envoi de la compilation des buts…'); const path=`${id}/compilation_${rid()}.mp4`;
+  const {error}=await sb.storage.from('clips').upload(path,f,{contentType:'video/mp4',upsert:false});
+  if(error){ toast('Envoi de la compilation impossible : '+error.message); return null; }
+  return {url:sb.storage.from('clips').getPublicUrl(path).data.publicUrl,path,at:Date.now()};
 }
 async function impClips(id,d,stats){
   const I=d._imp, out=[]; if(!I||!I.clips.length) return out;
@@ -1205,11 +1213,14 @@ async function saveMatch(){
     for(const x of KPIS) if(isNum(r[x.k])) o[x.k]=r[x.k];
     stats[pid]=o;
   }
-  const data={date:d.date,time:d.time||'',convoc:d.convoc||null,motm:(d.motm&&stats[d.motm])?d.motm:null,opponent:(d.opponent||'').trim(),type:d.type,place:(d.place||'').trim(),scoreFor:d.scoreFor,scoreAgainst:d.scoreAgainst,duration:parseNum(d.duration)||cfg().matchLength,stats,videoUrl:(d.videoUrl||'').trim(),clips:d.clips||[],updatedAt:Date.now()};
+  const data={date:d.date,time:d.time||'',convoc:d.convoc||null,motm:(d.motm&&stats[d.motm])?d.motm:null,opponent:(d.opponent||'').trim(),type:d.type,place:(d.place||'').trim(),scoreFor:d.scoreFor,scoreAgainst:d.scoreAgainst,duration:parseNum(d.duration)||cfg().matchLength,stats,videoUrl:(d.videoUrl||'').trim(),clips:d.clips||[],goals:Array.isArray(d.goals)?d.goals:[],compil:d.compil||null,ytDecalage:isNum(d.ytDecalage)?d.ytDecalage:0,updatedAt:Date.now()};
   const id=d.id;
   if(d._imp){
     if(d._imp.unknown.length&&!confirm(`${d._imp.unknown.map(u=>u.nom).join(', ')} : non associé(s), ces données ne seront pas enregistrées. Continuer ?`)) return;
     data.clips=data.clips.concat(await impClips(id,d,stats));
+    const nm=d._imp.names||{}, pidDe=n=>n?(nm[normNom(n)]||(findByName(n)||{}).id||null):null;   // buteurs et passeurs relies aux fiches
+    data.goals=data.goals.map(g=>{ const o={s:g.s,min:g.min,nous:!!g.nous}; if(g.nous){ o.nom=g.nom||''; o.pass=g.pass||''; const p=pidDe(g.nom), q=pidDe(g.pass); if(p&&stats[p]) o.pid=p; if(q&&stats[q]) o.passPid=q; } return o; });
+    const c=await impCompil(id,d); if(c) data.compil=c;
   }
   if(await write('matches/'+id,data)){ S.editing=null; S.editDirty=false; S.matchId=id; toast('Match enregistré.'); go('m-'+id); render(); }
 }
