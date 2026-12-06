@@ -173,6 +173,28 @@ select.plain{border:1px solid var(--line);background:var(--surface);border-radiu
   background:#2C2C2E;color:#F5F5F7;font:400 .82rem/1.45 Inter,system-ui,sans-serif;text-align:left;box-shadow:0 16px 40px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12)}
 .info-pop b{font-size:.92rem}.info-pop p{margin:6px 0 8px}.aka-leg{list-style:none;margin:0;padding:0;display:grid;gap:7px}.aka-leg li{font-size:.78rem;line-height:1.35}.aka-leg .aka{margin-right:4px}
 [data-skin="gta"] .info-pop{background:#1E0B33;border-color:rgba(255,61,139,.55);color:#FFF3F8}
+/* Pile de jetons d'alias a gauche du prenom (feuille de match) */
+.nmc{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+@media (max-width:859px){.tw th,.tw td{padding-left:6px;padding-right:6px}.tw th:first-child,.tw td:first-child{padding-left:8px}}   /* telephone : colonnes un peu plus serrees pour garder toute la feuille lisible */.gk-b{font-size:.6rem;font-weight:800;padding:1px 4px;border-radius:4px;background:rgba(255,255,255,.12);opacity:.85}
+.tkb{position:relative;flex:none;display:inline-block;width:18px;height:27px;margin:-8px 0 -6px -4px;padding:0;border:0;background:none;cursor:pointer;vertical-align:middle;min-height:0}
+.tkb .tk{position:absolute;left:0;bottom:calc(var(--k) * 3px);z-index:var(--k);display:grid;place-items:center;width:18px;height:18px;box-sizing:border-box;margin:0;border-radius:50%;font-style:normal;font-size:9px;line-height:1;
+  background:radial-gradient(circle at 35% 30%,#4A4A4E,#141416 72%);box-shadow:0 2px 3px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.3);transform:none}
+.tkb .tk:not(:last-of-type){font-size:0}
+.tkb .tk.or{border:2px solid #FFD60A}.tkb .tk.bronze{border:2px solid #CD7F32}.tkb .tk.taquin{border:2px dashed #9A9AA5}
+.tk-cnt{position:absolute;right:-6px;top:-5px;z-index:9;min-width:12px;height:12px;padding:0 2px;border-radius:6px;font:800 .52rem/12px Inter,system-ui,sans-serif;text-align:center;color:#1A1200;background:#FFD60A;box-shadow:0 0 0 2px var(--surface,#1C1C1E)}
+.tkb.x2 .tk:last-of-type{box-shadow:0 0 9px rgba(255,214,10,.75),0 2px 3px rgba(0,0,0,.75)}
+.tkb.x3 .tk:last-of-type,.tkb.x4 .tk:last-of-type{box-shadow:0 0 12px rgba(255,61,139,.9),0 0 22px rgba(191,90,242,.55)}
+.tkb.x3 .tk-cnt,.tkb.x4 .tk-cnt{color:#fff;background:linear-gradient(135deg,#FF375F,#BF5AF2)}
+@media (prefers-reduced-motion:no-preference){.tkb.x3 .tk:last-of-type,.tkb.x4 .tk:last-of-type{animation:tkPulse2 1.6s ease-in-out infinite}}
+@keyframes tkPulse2{0%,100%{box-shadow:0 0 8px rgba(255,61,139,.7),0 0 14px rgba(191,90,242,.35)}50%{box-shadow:0 0 16px rgba(255,61,139,1),0 0 30px rgba(191,90,242,.75)}}
+[data-skin="gta"] .tkb .tk{background:radial-gradient(circle at 35% 30%,#4A2368,#12081F 72%)}[data-skin="gta"] .tkb .tk.or{border-color:#FF3D8B}[data-skin="gta"] .tkb .tk.bronze{border-color:#3FE3D0}
+[data-skin="gta"] .tk-cnt{background:#FF7A45;color:#fff;box-shadow:0 0 0 2px #1A0B2C}
+#akapop{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+.aka-why{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:7px}.aka-why li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.78rem}.aka-why li span{opacity:.8}
+.chb{font-style:normal;font-size:.8em;margin-left:1px}
+.comp-box{width:min(100%,440px);max-height:92vh;overflow:auto;padding:14px 16px 16px;border-radius:22px;background:linear-gradient(165deg,#1E0B33,#0C0616 70%);border:1px solid rgba(255,61,139,.45);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#FFF3F8}
+[data-skin="classic"] .comp-box{background:#1C1C1E;border-color:rgba(255,255,255,.12);color:#F5F5F7}
+.comp-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}.comp-hd b{font-size:1.2rem}.comp-box .g-pages{max-width:none}
 .aka-stack{display:flex;flex-direction:column;align-items:flex-start;margin-top:5px;padding:0 0 2px 1px}
 .aka-stack>*{position:relative;margin-top:-6px;box-shadow:0 3px 9px rgba(0,0,0,.55)}.aka-stack>:first-child{margin-top:0}
 .aka-stack .aka{font-size:.74rem;padding:2px 9px 6px;background-color:#1C1C1E}.aka-stack .aka small{display:none}.aka-stack .aka.taquin small{display:block}
@@ -1202,7 +1224,7 @@ function vMatch(){
   const gex=Object.fromEntries(gcols.map(d=>[d.k,STAT_SANS.has(d.k)?null:extremes(gks.map(x=>x.r[d.k]),STAT_BAS.has(d.k))])), gexMin=extremes(gks.map(x=>x.r.gkMin),false), gexPc=extremes(gks.map(x=>gpc(x.r)),false);
   const aHl=e=>e&&(e.best!==null||e.worst!==null), leg='<p class="muted small hl-leg"><span class="hl top">vert</span> le meilleur de la colonne · <span class="hl flop">rouge</span> le moins bon (pertes, fautes, buts encaissés…)</p>';
   h+=`<section class="panel"><h3>Feuille de match ${akaInfo()}</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Joueur</th><th>Min</th>${cols.map((d,i)=>`<th title="${esc(d.l)}">${esc(d.s)}</th>${i===iKm?'<th>Poids</th>':''}`).join('')}${iKm<0?'<th>Poids</th>':''}</tr></thead><tbody>
-    ${rows.map(({pid,r})=>{const w=weightAt(pid,m.date);return `<tr><td><button class="link" data-a="player" data-v="${pid}">${esc(pname(player(pid)))}</button>${r.gk?' <span class="muted small">(G)</span>':''}${m.motm===pid?' <span title="Homme du match">★</span>':''}${akaSousNom(AKM,pid)}</td>${cellHl(r.min,exMin,nf(r.min))}${cols.map((d,i)=>cellHl(r[d.k],ex[d.k],nf(r[d.k],d.dec||d.rating?1:0))+(i===iKm?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:'')).join('')}${iKm<0?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:''}</tr>`;}).join('')}</tbody></table></div>${aHl(exMin)||Object.values(ex).some(aHl)?leg:''}`:'<p class="muted">Aucun joueur saisi sur ce match.</p>'}</section>`;
+    ${rows.map(({pid,r})=>{const w=weightAt(pid,m.date);return `<tr><td><span class="nmc">${akaSousNom(AKM,pid,m.id)}<button class="link" data-a="player" data-v="${pid}">${esc(pname(player(pid)))}</button>${r.gk?'<span class="gk-b" title="Gardien">G</span>':''}${m.motm===pid?'<span title="Homme du match">★</span>':''}</span></td>${cellHl(r.min,exMin,nf(r.min))}${cols.map((d,i)=>cellHl(r[d.k],ex[d.k],nf(r[d.k],d.dec||d.rating?1:0))+(i===iKm?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:'')).join('')}${iKm<0?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:''}</tr>`;}).join('')}</tbody></table></div>${aHl(exMin)||Object.values(ex).some(aHl)?leg:''}`:'<p class="muted">Aucun joueur saisi sur ce match.</p>'}</section>`;
   if(gks.length&&gcols.length) h+=`<section class="panel"><h3>Gardiens</h3><div class="tw"><table><thead><tr><th>Gardien</th><th>Min dans les buts</th>${gcols.map(d=>`<th>${esc(d.s)}</th>`).join('')}<th>% arrêts</th></tr></thead><tbody>
     ${gks.map(({pid,r})=>`<tr><td>${esc(pname(player(pid)))}</td>${cellHl(r.gkMin,gexMin,nf(r.gkMin))}${gcols.map(d=>cellHl(r[d.k],gex[d.k],nf(r[d.k]))).join('')}${cellHl(gpc(r),gexPc,pct(r.saves||0,(r.saves||0)+(r.conceded||0)))}</tr>`).join('')}</tbody></table></div>${aHl(gexMin)||aHl(gexPc)||Object.values(gex).some(aHl)?leg:''}</section>`;
   const kms=rows.filter(x=>isNum(x.r.km)).sort((x,y)=>y.r.km-x.r.km);
@@ -1708,15 +1730,24 @@ function akaMatch(m){
   return res;
 }
 function akaPerso(pid){ return ((profileOf(pid)||{}).nickname||'').trim(); }
-function akaChip(a,avecPourquoi){ return `<span class="aka ${a.niv}" title="${esc(a.l+' : '+a.w)}">${a.i} ${esc(a.l)}${a.niv==='taquin'?'<em>chambrage</em>':''}${avecPourquoi||a.niv==='taquin'?`<small>${esc(a.w)}</small>`:''}</span>`; }
+function akaChip(a,avecPourquoi){ return `<span class="aka ${a.niv}" title="${esc(a.l+' : '+a.w)}">${a.i} ${esc(a.l)}${a.niv==='taquin'?'<i class="chb" title="Chambrage">😜</i>':''}${avecPourquoi?`<small>${esc(a.w)}</small>`:''}</span>`; }
 function akaCombo(L){ return L&&L.combo?`<span class="aka-combo${L.nOr>=3?' x3':''}">${esc(L.combo)}</span>`:''; }
 /* feuille de match : tous les alias empiles sous le prenom (la pile marque la performance) */
-function akaSousNom(A,pid){ const L=A&&A[pid]; return L&&L.length?`<div class="aka-stack">${akaCombo(L)}${L.map(a=>akaChip(a)).join('')}</div>`:''; }
+function akaSousNom(A,pid,mid){ const L=A&&A[pid]; if(!L||!L.length) return '';
+  // pile de jetons a gauche du prenom (vue de cote, comme des jetons de poker) : la hauteur montre l'accumulation, la ligne garde sa hauteur et la colonne presque sa largeur
+  const T=L.slice(0,4).reverse(), rang=L.nOr>=4?' x4':L.nOr>=3?' x3':L.nOr>=2?' x2':'';
+  return `<button class="tkb${rang}" data-a="akapop" data-v="${esc(mid)}|${esc(pid)}" aria-label="Alias du match : ${esc(L.map(a=>a.l).join(', '))}">${T.map((a,k)=>`<i class="tk ${a.niv}" style="--k:${k}">${a.i}</i>`).join('')}${L.length>1?`<b class="tk-cnt">${L.length}</b>`:''}</button>`; }
+function akaPop(mid,pid){
+  const m=S.matches.find(x=>x.id===mid), L=m&&(akaMatch(m)[pid]||[]); if(!L||!L.length) return;
+  let el=document.getElementById('akapop'); if(!el){ el=document.createElement('div'); el.id='akapop'; el.className='info-pop'; document.body.appendChild(el); }
+  el.innerHTML=`<div class="spread"><b>${esc(shortName(player(pid)))} · alias du match</b><button class="btn sm ghost" data-a="akapopx" aria-label="Fermer">✕</button></div>${L.combo?akaCombo(L):''}<ul class="aka-why">${L.map(a=>`<li>${akaChip(a)}<span>${esc(a.w)}</span></li>`).join('')}</ul><button class="btn sm" data-a="compo" data-v="${esc(pid)}" data-p="2">Profil comportemental</button>`;
+}
+document.addEventListener('click',e=>{ const pop=document.getElementById('akapop'); if(pop&&(!e.target.closest('#akapop,[data-a=akapop]')||e.target.closest('[data-a=akapopx],[data-a=compo]'))) pop.remove(); },true);
 /* fiche joueur : sa collection d'alias sur la periode */
 function akaCollection(pid,rows){
   const L=akaCol(pid,rows), per=akaPerso(pid);
   if(!L.length&&!per) return '';
-  return `<div class="aka-col"><div class="aka-col-h"><b>Alias</b><span>saison</span>${akaInfo()}</div>${per?`<div class="aka-perso big">aka « ${esc(per)} »</div>`:''}<div class="aka-badges">${L.map(a=>`<span class="aka ${a.niv}" title="${esc(a.l+' : '+(AKA_REGLES[a.k]||''))}">${a.i} ${esc(a.l)}${a.niv==='taquin'?'<em>chambrage</em>':''}<b class="aka-n">×${a.n}</b></span>`).join('')}</div></div>`;
+  return `<div class="aka-col"><div class="aka-col-h"><b>Alias</b><span>saison</span>${akaInfo()}</div>${per?`<div class="aka-perso big">aka « ${esc(per)} »</div>`:''}<div class="aka-badges">${L.map(a=>`<span class="aka ${a.niv}" title="${esc(a.l+' : '+(AKA_REGLES[a.k]||''))}">${a.i} ${esc(a.l)}${a.niv==='taquin'?'<i class="chb" title="Chambrage">😜</i>':''}<b class="aka-n">×${a.n}</b></span>`).join('')}</div></div>`;
 }
 /* accueil (Classique) : le plus gros combo du dernier match, a la place des images Dragon Ball */
 function akaStar(cls){
@@ -1736,7 +1767,7 @@ const AKA_REGLES={fling:'Meilleur buteur du match, à partir de 2 buts (« en s�
   gachette:'Au moins un but.',passeur:'Au moins une passe décisive.',rempart:'Parmi les 3 meilleurs récupérateurs du match.',gants:'Gardien : au moins un arrêt.',bouclier:'Au moins un tir contré.',soldat:'Présent, sans stat marquante : toujours au rendez-vous.'};
 const AKA_LISTE=[['fling','🔫','Le Flingueur','or'],['sniper','🎯','Le Sniper','or'],['muraille','🧱','La Muraille de Chine','or'],['videur','🕶️','Le Videur','or'],['mur','🧤','Le Mur','or'],['orch','🎼','Le Chef d’orchestre','or'],['bull','🚜','Le Bulldozer','or'],['magie','🪄','Le Magicien','or'],['joker','🃏','Le Joker','or'],['metro','⏱️','Le Métronome','or'],['infat','🔋','L’Infatigable','or'],['patron','👑','Le Patron','or'],
   ['gachette','🔫','La Gâchette','bronze'],['passeur','🤝','Le Passeur','bronze'],['rempart','🛡️','Le Rempart','bronze'],['gants','🧤','Les Gants','bronze'],['bouclier','🛡️','Le Bouclier','bronze'],['soldat','🎖️','Le Soldat','bronze'],['genereux','🎁','Le Généreux','taquin'],['bucheron','🪓','Le Bûcheron','taquin']];
-function akaInfo(){ return info(`<b>Les alias</b><p>Après chaque match, chaque joueur reçoit au moins un alias. Les titres <span class="aka or">dorés</span> vont au meilleur d’une catégorie ; 2 titres ou plus dans le même match font un combo (« Légende du match » à partir de 4). Sans titre, on reçoit un alias <span class="aka bronze">bronze</span>. Les alias <span class="aka taquin">en pointillés</span> sont pour chambrer, ils ne comptent pas dans les combos.</p><ul class="aka-leg">${AKA_LISTE.map(([k,i,l,n])=>`<li><span class="aka ${n}">${i} ${esc(l)}</span> ${esc(AKA_REGLES[k])}</li>`).join('')}</ul>`,'Explication des alias'); }
+function akaInfo(){ return info(`<b>Les alias</b><p>Après chaque match, chaque joueur reçoit au moins un alias. Les titres <span class="aka or">dorés</span> vont au meilleur d’une catégorie ; 2 titres ou plus dans le même match font un combo (« Légende du match » à partir de 4). Sans titre, on reçoit un alias <span class="aka bronze">bronze</span>. Les alias <span class="aka taquin">en pointillés 😜</span> sont pour chambrer, ils ne comptent pas dans les combos. Dans la feuille de match, les alias sont des jetons empilés : touche-les pour le détail.</p><ul class="aka-leg">${AKA_LISTE.map(([k,i,l,n])=>`<li><span class="aka ${n}">${i} ${esc(l)}</span> ${esc(AKA_REGLES[k])}</li>`).join('')}</ul>`,'Explication des alias'); }
 const TERR_AIDE='Carte de chaleur : où le joueur a été vu sur le terrain pendant les matchs analysés en vidéo (notre but à gauche, on attaque vers la droite). Plus c’est jaune, plus il y a passé de temps. Elle ne compte que les minutes où le Studio l’a reconnu (« min suivies »).';
 
 /* ----- Succes (accomplissements) : debloques une fois pour toutes, avec la date du match ----- */
@@ -1819,41 +1850,62 @@ function akaCol(pid,rows){
   return Object.values(C).sort((a,b)=>({or:0,bronze:1,taquin:2}[a.niv])-({or:0,bronze:1,taquin:2}[b.niv])||b.n-a.n);
 }
 function chargerImg(u){ return new Promise((ok,ko)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=ko; im.src=u; }); }
-async function dessinerComportement(pid){
-  const W=1080,H=1920, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d');
-  try{ await Promise.all([document.fonts.load('400 60px Anton'),document.fonts.load('italic 900 60px Inter'),document.fonts.load('700 30px Inter')]); }catch(e){}
-  const bg=x.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#24103D'); bg.addColorStop(.55,'#0E0719'); bg.addColorStop(1,'#07030D'); x.fillStyle=bg; x.fillRect(0,0,W,H);
-  const sun=x.createRadialGradient(W*.82,120,10,W*.82,120,520); sun.addColorStop(0,'rgba(255,122,69,.45)'); sun.addColorStop(1,'rgba(255,122,69,0)'); x.fillStyle=sun; x.fillRect(0,0,W,H);
-  const grad=(y)=>{ const g=x.createLinearGradient(140,0,940,0); g.addColorStop(0,'#FF3D8B'); g.addColorStop(.55,'#FF7A45'); g.addColorStop(1,'#FFC24B'); return g; };
-  x.textAlign='center'; x.fillStyle=grad(); x.font='400 66px Anton, Impact, sans-serif'; x.fillText('PROFIL COMPORTEMENTAL',W/2,110);
-  x.fillStyle='#FFFFFF'; x.font='400 104px Anton, Impact, sans-serif'; x.fillText(pname(player(pid)).toUpperCase(),W/2,226);
-  const rows=played().filter(m=>m.date>=seasonStart()).map(m=>({m,r:rec(m,pid)})).filter(o=>o.r), cj=carteJoueur(pid);
-  if(cj&&cj.spec){ try{ const im=await chargerImg(await dessinerCarte(cj.spec)); x.save(); x.shadowColor='rgba(255,61,139,.35)'; x.shadowBlur=40; x.drawImage(im,60,280,488,610); x.restore(); }catch(e){} }
-  // a droite : chiffres du profil
-  const px=600; x.textAlign='left'; const ligne=(t,v,y)=>{ x.fillStyle='#C4AFD6'; x.font='700 28px Inter, sans-serif'; x.fillText(t.toUpperCase(),px,y); x.fillStyle='#FFFFFF'; x.font='400 64px Anton, Impact, sans-serif'; x.fillText(v,px,y+68); };
-  if(cj&&cj.x){ const p=cj.x; ligne('Score de saison',nf(p.pts,1)+' pts',330); ligne('Matchs joués',String(p.n),480); ligne('Coups d’éclat',String(p.eclats),630); ligne('Étoiles','★'.repeat(etoilesPts(p.pts))+'☆'.repeat(5-etoilesPts(p.pts)),780); }
+async function dessinerComportement(pid,key){
+  // format story 1080 x 1920 dans la DA de la carte : la carte du profil en haut, puis territoire et alias dans les memes panneaux neon
+  const cj=key&&CARTES[key]?{spec:CARTES[key]}:carteJoueur(pid), W=1080,H=1920, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+  try{ await Promise.all([document.fonts.load('italic 900 60px Inter'),document.fonts.load('800 30px Inter'),document.fonts.load('600 24px Inter')]); }catch(e){}
+  const F=(w,px,it)=>`${it?'italic ':''}${w} ${px}px Inter, "Segoe UI", Roboto, sans-serif`;
+  const rr=(x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const esp=(t,x,y,e)=>{ let cx=x; for(const ch of t){ g.fillText(ch,cx,y); cx+=g.measureText(ch).width+e; } };
+  g.fillStyle='#07030B'; g.fillRect(0,0,W,H);
+  if(cj&&cj.spec){ try{ const im=await chargerImg(await dessinerCarte(cj.spec)); g.drawImage(im,0,0,1080,1350); }catch(e){} }
+  else { g.fillStyle='#FFF3F8'; g.font=F(900,120,1); g.textAlign='center'; g.fillText(pname(player(pid)).toUpperCase(),540,600); }
+  let gr=g.createLinearGradient(0,1290,0,1360); gr.addColorStop(0,'rgba(7,3,11,0)'); gr.addColorStop(1,'#07030B'); g.fillStyle=gr; g.fillRect(0,1290,W,70);
+  // bandeau titre
+  g.textAlign='left'; g.fillStyle='#F3C9DA'; g.font=F(800,30); esp('PROFIL COMPORTEMENTAL',56,1408,8);
+  const lab=(t,x,y)=>{ g.fillStyle='#F3C9DA'; g.font=F(700,24); esp(t,x,y,6); };
+  const panneau=(x,y,w,h)=>{ g.fillStyle='rgba(14,7,24,.88)'; rr(x,y,w,h,26); g.fill(); g.strokeStyle='rgba(255,61,139,.4)'; g.lineWidth=2; g.stroke(); };
   // territoire
-  const t=terrCalc(rows), ty=960; x.textAlign='left'; x.fillStyle=grad(); x.font='400 52px Anton, Impact, sans-serif'; x.fillText('TERRITOIRE',60,ty);
-  const tx=60,tw=960,th=600,tt=ty+30; x.fillStyle='#120A22'; x.fillRect(tx,tt,tw,th);
-  if(t&&t.mn>=5){ try{ const im=await chargerImg(terrPng(t.g,t.c,t.r)); x.globalCompositeOperation='screen'; x.drawImage(im,tx,tt,tw,th); x.globalCompositeOperation='source-over'; }catch(e){} }
-  x.strokeStyle='rgba(63,227,208,.75)'; x.lineWidth=3; x.shadowColor='rgba(63,227,208,.6)'; x.shadowBlur=8; x.strokeRect(tx+8,tt+8,tw-16,th-16); x.beginPath(); x.moveTo(tx+tw/2,tt+8); x.lineTo(tx+tw/2,tt+th-8); x.stroke();
-  x.beginPath(); x.arc(tx+tw/2,tt+th/2,66,0,Math.PI*2); x.stroke(); x.strokeRect(tx+8,tt+th*.3,110,th*.4); x.strokeRect(tx+tw-118,tt+th*.3,110,th*.4); x.shadowBlur=0;
-  x.font='700 30px Inter, sans-serif'; x.fillStyle='#FFF3F8'; x.textAlign='center';
-  if(t&&t.mn>=5) ['Défense','Milieu','Attaque'].forEach((z,i)=>x.fillText(`${z.toUpperCase()} ${t.pc[i]} %`,tx+tw*(i*2+1)/6,tt+th+52)); else x.fillText('Pas encore assez de positions suivies',W/2,tt+th/2);
+  const rows=rowsSaison(pid), t=terrCalc(rows), px=56, py=1440, pw=480, ph=420; panneau(px,py,pw,ph); lab('TERRITOIRE',px+26,py+48);
+  const tx=px+22, ty=py+70, tw=pw-44, th=Math.round(tw*10/16); g.fillStyle='#120A22'; rr(tx,ty,tw,th,14); g.fill();
+  if(t&&t.mn>=5){ try{ const im=await chargerImg(terrPng(t.g,t.c,t.r)); g.save(); rr(tx,ty,tw,th,14); g.clip(); g.globalCompositeOperation='screen'; g.drawImage(im,tx,ty,tw,th); g.restore(); }catch(e){} }
+  g.save(); g.strokeStyle='rgba(63,227,208,.8)'; g.lineWidth=2; g.shadowColor='rgba(63,227,208,.7)'; g.shadowBlur=8; g.strokeRect(tx+6,ty+6,tw-12,th-12); g.beginPath(); g.moveTo(tx+tw/2,ty+6); g.lineTo(tx+tw/2,ty+th-6); g.stroke(); g.beginPath(); g.arc(tx+tw/2,ty+th/2,32,0,Math.PI*2); g.stroke();
+  g.strokeRect(tx+6,ty+th*.3,54,th*.4); g.strokeRect(tx+tw-60,ty+th*.3,54,th*.4); g.restore();
+  g.textAlign='center';
+  if(t&&t.mn>=5){ ['DÉF.','MILIEU','ATT.'].forEach((z,i)=>{ const cx=tx+tw*(i*2+1)/6; g.fillStyle='#FFF3F8'; g.font=F(900,40,1); g.fillText(t.pc[i]+' %',cx,ty+th+56); g.fillStyle='#E6CFE0'; g.font=F(600,20); g.fillText(z,cx,ty+th+84); }); }
+  else { g.fillStyle='#E6CFE0'; g.font=F(600,24); g.fillText('Pas encore assez de',tx+tw/2,ty+th/2-6); g.fillText('positions suivies',tx+tw/2,ty+th/2+24); }
   // alias
-  const L=akaCol(pid,rows).slice(0,8), ay=tt+th+120; x.textAlign='left'; x.fillStyle=grad(); x.font='400 52px Anton, Impact, sans-serif'; x.fillText('ALIAS',60,ay);
-  let cx=60, cy=ay+28; x.font='400 34px Anton, Impact, sans-serif';
-  for(const a of L){ const txt=`${a.l.toUpperCase()} ×${a.n}`, w=x.measureText(txt).width+48; if(cx+w>W-60){ cx=60; cy+=70; } if(cy>H-120) break;
-    x.fillStyle=a.niv==='or'?'rgba(255,61,139,.35)':a.niv==='bronze'?'rgba(63,227,208,.16)':'rgba(255,255,255,.04)'; x.strokeStyle=a.niv==='or'?'#FF3D8B':a.niv==='bronze'?'#3FE3D0':'#C4AFD6'; x.lineWidth=3;
-    if(a.niv==='taquin') x.setLineDash([10,8]); x.beginPath(); if(x.roundRect) x.roundRect(cx,cy,w,56,28); else x.rect(cx,cy,w,56); x.fill(); x.stroke(); x.setLineDash([]);
-    x.fillStyle=a.niv==='bronze'?'#9FF3E8':a.niv==='taquin'?'#C4AFD6':'#FFF3F8'; x.fillText(txt,cx+24,cy+41); cx+=w+16; }
-  x.textAlign='center'; x.fillStyle='rgba(255,255,255,.55)'; x.font='700 26px Inter, sans-serif'; x.fillText(`${cfg().clubName} · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`,W/2,H-40);
+  const ax=560, aw=464; panneau(ax,py,aw,ph); lab('ALIAS',ax+26,py+48);
+  const L=akaCol(pid,rows); let cy=py+76; const per=akaPerso(pid);
+  if(per){ g.textAlign='left'; g.fillStyle='#FFF3F8'; g.font=F(900,32,1); g.fillText('aka « '+per+' »',ax+26,cy+26,aw-52); cy+=50; }
+  g.textAlign='left';
+  for(const a of L){ if(cy>py+ph-62) break; const txt=a.l.toUpperCase(), n='×'+a.n;
+    g.fillStyle=a.niv==='or'?'rgba(255,61,139,.22)':a.niv==='bronze'?'rgba(63,227,208,.14)':'rgba(255,255,255,.03)'; rr(ax+22,cy,aw-44,48,24); g.fill();
+    g.strokeStyle=a.niv==='or'?'#FF3D8B':a.niv==='bronze'?'#3FE3D0':'#B9A6CC'; g.lineWidth=2; if(a.niv==='taquin') g.setLineDash([9,7]); g.stroke(); g.setLineDash([]);
+    g.fillStyle=a.niv==='bronze'?'#BFF7F0':a.niv==='taquin'?'#D8C8E6':'#FFF3F8'; g.font=F(900,24,1); g.fillText(txt,ax+44,cy+33,aw-150); g.textAlign='right'; g.font=F(900,26,1); g.fillText(n,ax+aw-40,cy+34); g.textAlign='left';
+    cy+=56; }
+  if(!L.length){ g.fillStyle='#E6CFE0'; g.font=F(600,24); g.fillText('Pas encore d’alias',ax+26,cy+30); }
+  g.textAlign='center'; g.fillStyle='#BFA7CF'; g.font=F(600,22); g.fillText(`${cfg().clubName} · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`,540,H-22);
   return cv.toDataURL('image/png');
 }
-async function partagerComportement(pid){
-  const u=await dessinerComportement(pid), nom=('profil-comportemental-'+pname(player(pid))).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.png';
+async function partagerComportement(pid,key){
+  const u=await dessinerComportement(pid,key), nom=('profil-comportemental-'+pname(player(pid))).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.png';
   try{ const f=new File([await (await fetch(u)).blob()],nom,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
   const a=document.createElement('a'); a.href=u; a.download=nom; document.body.appendChild(a); a.click(); a.remove();
+}
+/* ----- Profil comportemental : ouvert depuis n'importe quel aspect du profil (carte, alias, territoire) ----- */
+function rowsSaison(pid){ return played().filter(m=>m.date>=seasonStart()).map(m=>({m,r:rec(m,pid)})).filter(o=>o.r); }
+function pidDeCle(key){ const p=String(key||'').split(':'); return p[0]==='p'||p[0]==='s'?p[1]:p[2]; }
+function ouvrirComportement(pid,page){ const c=carteJoueur(pid); S.carte=(c&&c.key)||('p:'+pid); S.cartePage=page||0; afficherCarte(); }
+function vComportementModal(key){
+  const pid=pidDeCle(key), p=player(pid); if(!p) return '';
+  const rows=rowsSaison(pid), sp=CARTES[key];
+  const carte=sp?`<button class="g-cimg" data-a="cartepartager" aria-label="Partager la carte seule"><img data-carte="${esc(key)}" alt="Carte du profil criminel de ${esc(pname(p))}"></button><div class="g-note-row"><small class="g-note">${esc(sp.t1)} · ${esc(sp.t2)}</small>${info('<b>Profil criminel</b><p>Chaque match rapporte des points : '+esc(PTS_AIDE)+'</p>','Explication du profil criminel')}</div>`:`<div class="g-chip"><small class="g-note">Pas encore de profil criminel : aucun match analysé.</small></div>`;
+  let mAka='';
+  const km=String(key).split(':'); if(km[0]==='m'||km[0]==='x'){ const m=S.matches.find(x=>x.id===km[1]), L=m&&(akaMatch(m)[pid]||[]); if(L&&L.length) mAka=`<div class="aka-col-h" style="margin-top:12px"><b>Ce match</b><span>contre ${esc(m.opponent||'')}</span></div><ul class="aka-why">${L.map(a=>`<li>${akaChip(a)}<span>${esc(a.w)}</span></li>`).join('')}</ul>`; }
+  const aka=(akaCollection(pid,rows)||`<div class="aka-col"><div class="aka-col-h"><b>Alias</b></div><small class="g-note">Pas encore d’alias.</small></div>`)+mAka;
+  return `<div class="ov carte-ov comp-ov" data-a="cartefermer"><div class="comp-box"><div class="comp-hd"><b>${esc(pname(p))}</b><button class="btn sm ghost" data-a="cartefermer" data-x="1" aria-label="Fermer">✕</button></div>
+    ${gtaPages(carte,terrH(pid,rows),aka,pid,key)}</div></div>`;
 }
 function starCard(cls){
   if(getSkin()==='gta'){ const t=profilsGta()[0], m=dernierAnalyse(), rec2=played().filter(x=>x.date>=seasonStart()).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2).map(x=>x.id); let key;
@@ -1943,10 +1995,10 @@ function terrH(pid,rows){
     <div class="terr-z"><span><i>Défense</i>${pc[0]} %</span><span><i>Milieu</i>${pc[1]} %</span><span><i>Attaque</i>${pc[2]} %</span></div>
     <small>◀ notre but · attaque ▶<br>${nf(mn)} min suivies sur ${nm} match${nm>1?'s':''}</small></div>`;
 }
-function gtaPages(chip,terr,aka,pid){   // fiche joueur (GTA) : « profil comportemental » = profil criminel, Territoire et Alias, a faire glisser et a partager
+function gtaPages(chip,terr,aka,pid,key){   // fiche joueur (GTA) : « profil comportemental » = profil criminel, Territoire et Alias, a faire glisser et a partager
   if(!chip) return terr+(aka||'');
   const P=[['Profil criminel',chip],['Territoire',terr]].concat(aka?[['Alias',aka]]:[]);
-  return `<div class="g-pages"><div class="g-ph"><b>Profil comportemental</b>${pid?`<button class="btn sm" data-a="comportement" data-v="${pid}">Partager</button>`:''}</div><div class="g-tabs" role="tablist">${P.map((x,i)=>`<button type="button" role="tab" data-a="gpage" data-v="${i}" aria-selected="${i?'false':'true'}">${x[0]}</button>`).join('')}</div>
+  return `<div class="g-pages"><div class="g-ph"><b>Profil comportemental</b>${pid?`<button class="btn sm" data-a="comportement" data-v="${pid}"${key?` data-k="${esc(key)}"`:''}>Partager</button>`:''}</div><div class="g-tabs" role="tablist">${P.map((x,i)=>`<button type="button" role="tab" data-a="gpage" data-v="${i}" aria-selected="${i?'false':'true'}">${x[0]}</button>`).join('')}</div>
     <div class="g-track">${P.map(x=>`<div class="g-page">${x[1]}</div>`).join('')}</div></div>`;
 }
 function gtaChip(pid){
@@ -2047,9 +2099,11 @@ async function dessinerCarte(spec){
   return IMGC[id]=c.toDataURL('image/png');
 }
 async function remplirCartes(){ for(const im of document.querySelectorAll('img[data-carte]')){ const sp=CARTES[im.dataset.carte]; if(!sp) continue; const u=await dessinerCarte(sp); if(im.isConnected&&im.getAttribute('src')!==u) im.src=u; } }
-function ouvrirCarte(key){ const sp=CARTES[key]; if(!sp) return; S.carte=key; afficherCarte(); }
+function ouvrirCarte(key){ const sp=CARTES[key]; if(!sp) return; S.carte=key; S.cartePage=0; afficherCarte(); }
 async function afficherCarte(){ const el=document.getElementById('carte'); if(!el) return; if(!S.carte){ el.innerHTML=''; return; }
-  const sp=CARTES[S.carte]; el.innerHTML=`<div class="ov carte-ov" data-a="cartefermer"><div class="carte-box"><img class="carte-img" alt="${esc(sp.k==='recap'?sp.titre:'Profil de '+sp.nom)}" data-carte="${esc(S.carte)}"><div class="row carte-act"><button class="btn primary" data-a="cartepartager">Partager</button><button class="btn" data-a="cartefermer" data-x="1">Fermer</button></div></div></div>`;
+  const sp=CARTES[S.carte];
+  if(!sp||sp.k!=='recap'){ el.innerHTML=vComportementModal(S.carte); const pg=+S.cartePage||0; if(pg){ const tr=el.querySelector('.g-track'), b=el.querySelector(`.g-tabs [data-v="${pg}"]`); if(tr&&b){ el.querySelector('.g-pages').classList.add('p'+(pg+1)); requestAnimationFrame(()=>{ tr.style.scrollBehavior='auto'; tr.scrollLeft=pg*(tr.clientWidth+14); tr.style.scrollBehavior=''; }); } } remplirCartes(); return; }
+  el.innerHTML=`<div class="ov carte-ov" data-a="cartefermer"><div class="carte-box"><img class="carte-img" alt="${esc(sp.k==='recap'?sp.titre:'Profil de '+sp.nom)}" data-carte="${esc(S.carte)}"><div class="row carte-act"><button class="btn primary" data-a="cartepartager">Partager</button><button class="btn" data-a="cartefermer" data-x="1">Fermer</button></div></div></div>`;
   remplirCartes(); }
 async function partagerCarte(){ const sp=CARTES[S.carte]; if(!sp) return; const u=await dessinerCarte(sp), nom=(sp.k==='recap'?'profils':'profil-'+sp.nom).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.png';
   try{ const f=new File([await (await fetch(u)).blob()],nom,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
@@ -2946,7 +3000,9 @@ document.addEventListener('click', async e=>{
   if(a==='menuclose'&&(e.target===b||b.dataset.x)){ S.menu=false; renderNav(); }
   if(a==='lball'){ S.lbAll=!S.lbAll; render(); }
   if(a==='gpage'){ const pg=b.closest('.g-pages'), tr=pg&&pg.querySelector('.g-track'); if(tr){ pg.classList.toggle('p2',b.dataset.v==='1'); pg.classList.toggle('p3',b.dataset.v==='2'); tr.scrollTo({left:(+b.dataset.v)*(tr.clientWidth+14)}); } }
-  if(a==='comportement'){ toast('Préparation de l’image…'); partagerComportement(b.dataset.v); }
+  if(a==='comportement'){ toast('Préparation de l’image…'); partagerComportement(b.dataset.v,b.dataset.k); }
+  if(a==='akapop'){ const [mid,pid]=b.dataset.v.split('|'); akaPop(mid,pid); }
+  if(a==='compo'){ ouvrirComportement(b.dataset.v,+(b.dataset.p||0)); }
   if(a==='succesp'){ S.succesPid=b.dataset.v; render(); window.scrollTo(0,0); }
   if(a==='mstats'){ const bd=b.closest('.board'); if(bd){ bd.classList.toggle('vstats'); bd.classList.remove('vjou'); } }
   if(a==='mjou'){ const bd=b.closest('.board'); if(bd){ bd.classList.toggle('vjou'); bd.classList.remove('vstats'); } }
