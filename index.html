@@ -115,8 +115,8 @@ select.plain{border:1px solid var(--line);background:var(--surface);border-radiu
 /* Stats du match dans le tableau de score (page Match), style verre d'iPhone : le tableau garde sa taille
    PC : panneau en verre pose entre le score et le nom de l'adversaire ; telephone : bouton « Stats du match » qui ouvre le verre par-dessus le tableau */
 .mst{--sn:linear-gradient(90deg,#FF6A70,#E8303A);--se:linear-gradient(90deg,rgba(255,255,255,.62),rgba(255,255,255,.82));position:relative;color:inherit;border-radius:22px;padding:10px 14px 11px;
-  background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 46%,rgba(255,255,255,.09));-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
-  border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.3)}
+  background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 46%,rgba(255,255,255,.06));-webkit-backdrop-filter:blur(3px) saturate(160%) brightness(1.05);backdrop-filter:blur(3px) saturate(160%) brightness(1.05);
+  border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 18px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.22);text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .mst::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(110% 70% at 12% -18%,rgba(255,255,255,.26),rgba(255,255,255,0) 58%)}
 .mst .mr{display:grid;grid-template-columns:2.2em minmax(0,1fr) 2.2em;align-items:baseline;font-size:.76rem;line-height:1.15}
 .mst .mr+.mb{margin-top:3px}.mst .mb+.mr{margin-top:7px}
@@ -129,8 +129,8 @@ select.plain{border:1px solid var(--line);background:var(--surface);border-radiu
 .mst .mst-j{display:block;margin:9px auto 0;font-family:inherit;font-size:.72rem;font-weight:600;letter-spacing:.02em;color:inherit;height:22px;min-height:0;padding:0 12px;border-radius:999px;cursor:pointer;
   background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .mjou{position:absolute;inset:7px;z-index:4;display:flex;flex-direction:column;padding:11px 14px 12px;border-radius:18px;color:inherit;opacity:0;pointer-events:none;transform:scale(.97);
-  background:linear-gradient(155deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 46%,rgba(255,255,255,.11)),rgba(12,8,20,.45);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-  border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 10px 28px rgba(0,0,0,.3)}
+  background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 46%,rgba(255,255,255,.08)),rgba(10,6,18,.2);-webkit-backdrop-filter:blur(6px) saturate(170%);backdrop-filter:blur(6px) saturate(170%);
+  border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 18px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.22);text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .board.vjou .mjou{opacity:1;pointer-events:auto;transform:none}
 .mjou .mh{display:flex;align-items:center;justify-content:space-between;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
 .mjou .mh button{font-family:inherit;font-size:.72rem;font-weight:600;line-height:1;height:24px;min-height:0;color:inherit;letter-spacing:0;text-transform:none;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.12);cursor:pointer}
@@ -150,12 +150,12 @@ select.plain{border:1px solid var(--line);background:var(--surface);border-radiu
   .board.avst .rc{display:contents}
   .board.avst .rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}
   .board.avst .mst-btn{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-family:inherit;font-size:.8rem;font-weight:600;line-height:1;color:inherit;height:26px;min-height:0;padding:0 12px;border-radius:999px;cursor:pointer;
-    background:linear-gradient(155deg,rgba(255,255,255,.2),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);
+    background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(3px) saturate(170%);backdrop-filter:blur(3px) saturate(170%);
     border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.25)}
   .board.avst .mst-btn svg{width:14px;height:14px}
   .board.avst .mslot{position:absolute;inset:-18px -16px -16px;z-index:3;padding:7px;pointer-events:none}
   .board.avst .mst{height:100%;display:flex;flex-direction:column;justify-content:center;padding:12px 16px 14px;border-radius:18px;opacity:0;transform:scale(.97);
-    background:linear-gradient(155deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 46%,rgba(255,255,255,.11)),rgba(12,8,20,.42);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+    background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 46%,rgba(255,255,255,.08)),rgba(10,6,18,.2);-webkit-backdrop-filter:blur(6px) saturate(170%);backdrop-filter:blur(6px) saturate(170%)}
   .board.avst.vstats .mslot{pointer-events:auto}
   .board.avst.vstats .mst{opacity:1;transform:none}
   .board.avst .mst .mh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
@@ -165,6 +165,7 @@ select.plain{border:1px solid var(--line);background:var(--surface);border-radiu
 }
 @media (max-width:859px) and (prefers-reduced-motion:no-preference){.board.avst .mst{transition:opacity .22s ease,transform .22s ease}}
 /* Feuille de match : meilleur et moins bon de chaque colonne */
+.lockg span{display:flex;align-items:center;gap:8px;font-weight:600}.lockg input{width:18px;height:18px;margin:0}
 .hl{display:inline-block;min-width:1.9em;padding:1px 7px;margin:-1px -7px;border-radius:999px;font-weight:700;text-align:center}
 .hl.top{background:rgba(50,215,75,.16);color:var(--win);box-shadow:inset 0 0 0 1px rgba(50,215,75,.38)}
 .hl.flop{background:rgba(255,69,58,.14);color:var(--loss);box-shadow:inset 0 0 0 1px rgba(255,69,58,.32)}
@@ -560,6 +561,9 @@ nav.bottom:empty{display:none}
 .g-page{flex:0 0 100%;min-width:0;scroll-snap-align:start}
 .g-pages:not(.p2) .g-page+.g-page{height:0}   /* la page cachee ne grandit pas la fiche */
 .g-page>.g-chip,.g-page>.terr{width:100%;box-sizing:border-box}
+.g-carte{margin-top:8px}.g-cimg{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(255,61,139,.18)}
+.g-cimg img{display:block;width:100%;aspect-ratio:1080/1350;background:linear-gradient(165deg,#1E0B33,#0C0616)}
+.g-carte .g-note{display:block;margin-top:6px}
 @media (prefers-reduced-motion:no-preference){.g-track{scroll-behavior:smooth}}
 .terr{position:relative;margin-top:8px;width:min(100%,320px);padding:10px 12px 10px;border-radius:16px;color:#FFF3F8;
   background:radial-gradient(120% 90% at 85% -20%,rgba(255,122,69,.22),rgba(255,122,69,0) 55%),linear-gradient(165deg,#1E0B33,#0C0616 70%);
@@ -1093,12 +1097,12 @@ function vMatch(){
   let h=`<div class="stack"><div class="spread"><div class="row" style="gap:4px"><button class="btn ghost" data-a="back">‹ Matchs</button>${yid?`<a class="btn sm" href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">▶ Vidéo 360°</a>`:aVid?'<button class="btn sm" data-a="tovideo">▶ Buts</button>':''}</div>
     ${S.canEdit?`<div class="row"><button class="btn sm" data-a="editmatch" data-v="${m.id}">Modifier</button><button class="btn sm danger" data-a="delmatch" data-v="${m.id}">Supprimer</button></div>`:''}</div>`;
   h+=vBoard(m,true);
-  const exMin=extremes(rows.map(x=>x.r.min),false), ex=Object.fromEntries(cols.map(d=>[d.k,STAT_SANS.has(d.k)?null:extremes(rows.map(x=>x.r[d.k]),STAT_BAS.has(d.k))]));
+  const iKm=cols.findIndex(d=>d.k==='km'), exMin=extremes(rows.map(x=>x.r.min),false), ex=Object.fromEntries(cols.map(d=>[d.k,STAT_SANS.has(d.k)?null:extremes(rows.map(x=>x.r[d.k]),STAT_BAS.has(d.k))]));
   const gpc=r=>{ const t=(r.saves||0)+(r.conceded||0); return t>0?(r.saves||0)/t:null; };
   const gex=Object.fromEntries(gcols.map(d=>[d.k,STAT_SANS.has(d.k)?null:extremes(gks.map(x=>x.r[d.k]),STAT_BAS.has(d.k))])), gexMin=extremes(gks.map(x=>x.r.gkMin),false), gexPc=extremes(gks.map(x=>gpc(x.r)),false);
   const aHl=e=>e&&(e.best!==null||e.worst!==null), leg='<p class="muted small hl-leg"><span class="hl top">vert</span> le meilleur de la colonne · <span class="hl flop">rouge</span> le moins bon (pertes, fautes, buts encaissés…)</p>';
-  h+=`<section class="panel"><h3>Feuille de match</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Joueur</th><th>Min</th><th>Poids</th>${cols.map(d=>`<th title="${esc(d.l)}">${esc(d.s)}</th>`).join('')}</tr></thead><tbody>
-    ${rows.map(({pid,r})=>{const w=weightAt(pid,m.date);return `<tr><td><button class="link" data-a="player" data-v="${pid}">${esc(pname(player(pid)))}</button>${r.gk?' <span class="muted small">(G)</span>':''}${m.motm===pid?' <span title="Homme du match">★</span>':''}</td>${cellHl(r.min,exMin,nf(r.min))}<td>${w?nf(w.kg,1)+' kg':'—'}</td>${cols.map(d=>cellHl(r[d.k],ex[d.k],nf(r[d.k],d.dec||d.rating?1:0))).join('')}</tr>`;}).join('')}</tbody></table></div>${aHl(exMin)||Object.values(ex).some(aHl)?leg:''}`:'<p class="muted">Aucun joueur saisi sur ce match.</p>'}</section>`;
+  h+=`<section class="panel"><h3>Feuille de match</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Joueur</th><th>Min</th>${cols.map((d,i)=>`<th title="${esc(d.l)}">${esc(d.s)}</th>${i===iKm?'<th>Poids</th>':''}`).join('')}${iKm<0?'<th>Poids</th>':''}</tr></thead><tbody>
+    ${rows.map(({pid,r})=>{const w=weightAt(pid,m.date);return `<tr><td><button class="link" data-a="player" data-v="${pid}">${esc(pname(player(pid)))}</button>${r.gk?' <span class="muted small">(G)</span>':''}${m.motm===pid?' <span title="Homme du match">★</span>':''}</td>${cellHl(r.min,exMin,nf(r.min))}${cols.map((d,i)=>cellHl(r[d.k],ex[d.k],nf(r[d.k],d.dec||d.rating?1:0))+(i===iKm?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:'')).join('')}${iKm<0?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:''}</tr>`;}).join('')}</tbody></table></div>${aHl(exMin)||Object.values(ex).some(aHl)?leg:''}`:'<p class="muted">Aucun joueur saisi sur ce match.</p>'}</section>`;
   if(gks.length&&gcols.length) h+=`<section class="panel"><h3>Gardiens</h3><div class="tw"><table><thead><tr><th>Gardien</th><th>Min dans les buts</th>${gcols.map(d=>`<th>${esc(d.s)}</th>`).join('')}<th>% arrêts</th></tr></thead><tbody>
     ${gks.map(({pid,r})=>`<tr><td>${esc(pname(player(pid)))}</td>${cellHl(r.gkMin,gexMin,nf(r.gkMin))}${gcols.map(d=>cellHl(r[d.k],gex[d.k],nf(r[d.k]))).join('')}${cellHl(gpc(r),gexPc,pct(r.saves||0,(r.saves||0)+(r.conceded||0)))}</tr>`).join('')}</tbody></table></div>${aHl(gexMin)||aHl(gexPc)||Object.values(gex).some(aHl)?leg:''}</section>`;
   const kms=rows.filter(x=>isNum(x.r.km)).sort((x,y)=>y.r.km-x.r.km);
@@ -1199,12 +1203,18 @@ async function importAnalyse(files){
     const p=findByName(nom); if(p&&!stats[p.id]) stats[p.id]=r; else unknown.push({nom,r});
   }
   const clips=[], avert=(Array.isArray(J.avertissements)?J.avertissements:[]).slice(0,30).map(x=>impTxt(x,200)).filter(Boolean);
+  if(base&&base.lock&&base.lock.goals){   // buteurs verrouilles : on garde les buts de chaque joueur deja enregistres
+    const bs=base.stats||{}; let diff=0;
+    for(const pid of Object.keys(stats)){ const g=(bs[pid]&&isNum(bs[pid].goals))?bs[pid].goals:0; if((stats[pid].goals||0)!==g) diff++; stats[pid].goals=g; }
+    for(const pid of Object.keys(bs)) if(!stats[pid]&&(bs[pid].goals||0)>0) avert.unshift(`Buteurs verrouillés : ${pname(player(pid)||{name:'?'})} avait ${bs[pid].goals} but(s) mais n’est pas dans l’analyse.`);
+    avert.unshift(`Buteurs verrouillés : buts de chaque joueur gardés tels qu’enregistrés${diff?` (l’analyse proposait autre chose pour ${diff} joueur${diff>1?'s':''})`:''}.`);
+  }
   const goals=(Array.isArray(J.buts)?J.buts:[]).slice(0,60).filter(b=>b&&typeof b==='object').map(b=>({s:impNum(b.seconde_video,6*3600),min:impNum(b.minute,200),nous:b.nous===true,nom:b.nous===true?impTxt(b.buteur,40):'',pass:b.nous===true?impTxt(b.passeur,40):''}));
   const compilF=files.find(f=>/^compilation_buts\.mp4$/i.test(f.name))||null;   // la compilation remplace les extraits de chaque but
   const type=TYPES[M.type]?M.type:((base&&base.type)||'championnat'), vurl=impTxt(M.videoUrl,200);
   S.view='matchs'; S.matchId=null;
   S.editing={id:base?base.id:rid(),date,time:(base&&base.time)||impTxt(M.time,5),opponent:opp||(base&&base.opponent)||'',type,place:impTxt(M.place,80)||(base&&base.place)||'',
-    scoreFor:impNum(M.scoreFor,99)??0,scoreAgainst:impNum(M.scoreAgainst,99)??0,duration:dur,stats,convoc:(base&&base.convoc)||{},motm:null,videoUrl:vurl||(base&&base.videoUrl)||'',clips:(base&&base.clips)||[],goals,compil:(base&&base.compil)||null,adv:impAdv(M.adv)||(base&&base.adv)||null,ytDecalage:isNum(M.ytDecalage)&&Math.abs(M.ytDecalage)<=3600?Math.round(M.ytDecalage):0,_new:!base,
+    scoreFor:impNum(M.scoreFor,99)??0,scoreAgainst:impNum(M.scoreAgainst,99)??0,duration:dur,stats,convoc:(base&&base.convoc)||{},motm:null,videoUrl:vurl||(base&&base.videoUrl)||'',clips:(base&&base.clips)||[],goals,compil:(base&&base.compil)||null,lock:(base&&base.lock)||null,adv:impAdv(M.adv)||(base&&base.adv)||null,ytDecalage:isNum(M.ytDecalage)&&Math.abs(M.ytDecalage)<=3600?Math.round(M.ytDecalage):0,_new:!base,
     _imp:{unknown,clips,compilF,avert,maillot:impTxt(M.maillot,30),absents:plan?Object.entries(plan.convoc||{}).filter(([pid,st])=>st==='oui'&&player(pid)&&!stats[pid]).map(([pid])=>pname(player(pid))):[]}};
   S.editDirty=true; go('matchs'); render(); window.scrollTo(0,0);
   toast(`Analyse chargée : ${Object.keys(stats).length} joueur(s) reconnu(s)${unknown.length?', '+unknown.length+' à associer':''}. Vérifie puis enregistre.`);
@@ -1289,6 +1299,7 @@ function vEditor(){
     <label class="f">Lieu<input data-ef="place" value="${esc(d.place||'')}" placeholder="Facultatif"></label>
     <label class="f">Durée (min)<input inputmode="numeric" data-ef="duration" value="${esc(d.duration)}"></label>
     <label class="f">Vidéo YouTube du match<input type="url" data-ef="videoUrl" value="${esc(d.videoUrl||'')}" placeholder="https://youtu.be/… (facultatif)"></label>
+    <label class="f lockg"><span><input type="checkbox" data-ef="lockGoals" ${d.lock&&d.lock.goals?'checked':''}> 🔒 Verrouiller les buteurs</span><small class="muted">Un réimport (analyse vidéo, MyUrban) ne change plus les buts de chaque joueur. Les passes décisives et les autres stats peuvent toujours être mises à jour.</small></label>
   </div>
   <div class="steps" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${stepper('_m','scoreFor','Buts marqués',d.scoreFor)}${stepper('_m','scoreAgainst','Buts encaissés',d.scoreAgainst)}</div>
   <div class="fields" style="margin-top:12px"><label class="f">Homme du match<select data-ef="motm"><option value="">${Object.values(d.stats).some(r=>r.present)?'Choisir un joueur':'Coche d\u2019abord les présents'}</option>${Object.entries(d.stats).filter(([,r])=>r.present).map(([pid])=>`<option value="${pid}" ${d.motm===pid?'selected':''}>${esc(pname(player(pid)))}</option>`).join('')}</select></label></div></section>
@@ -1346,7 +1357,7 @@ async function saveMatch(){
     { const hz=impHeat(r.heat); if(hz) o.heat=hz; }
     stats[pid]=o;
   }
-  const data={date:d.date,time:d.time||'',convoc:d.convoc||null,motm:(d.motm&&stats[d.motm])?d.motm:null,opponent:(d.opponent||'').trim(),type:d.type,place:(d.place||'').trim(),scoreFor:d.scoreFor,scoreAgainst:d.scoreAgainst,duration:parseNum(d.duration)||cfg().matchLength,stats,videoUrl:(d.videoUrl||'').trim(),clips:d.clips||[],goals:Array.isArray(d.goals)?d.goals:[],compil:d.compil||null,adv:impAdv(d.adv),ytDecalage:isNum(d.ytDecalage)?d.ytDecalage:0,updatedAt:Date.now()};
+  const data={date:d.date,time:d.time||'',convoc:d.convoc||null,motm:(d.motm&&stats[d.motm])?d.motm:null,opponent:(d.opponent||'').trim(),type:d.type,place:(d.place||'').trim(),scoreFor:d.scoreFor,scoreAgainst:d.scoreAgainst,duration:parseNum(d.duration)||cfg().matchLength,stats,videoUrl:(d.videoUrl||'').trim(),clips:d.clips||[],goals:Array.isArray(d.goals)?d.goals:[],compil:d.compil||null,adv:impAdv(d.adv),lock:d.lock&&d.lock.goals?{goals:true}:null,ytDecalage:isNum(d.ytDecalage)?d.ytDecalage:0,updatedAt:Date.now()};
   const id=d.id;
   if(d._imp){
     if(d._imp.unknown.length&&!confirm(`${d._imp.unknown.map(u=>u.nom).join(', ')} : non associé(s), ces données ne seront pas enregistrées. Continuer ?`)) return;
@@ -1532,17 +1543,21 @@ function ptsMatch(m,pid,r){ r=r||rec(m,pid); if(!r) return null; let t=0;
   for(const k in PTS) if(isNum(r[k])) t+=PTS[k]*r[k];
   if(detaille(r)) t+=PTS_BAL*((r.recoveries||0)-(r.losses||0));
   if(m.motm===pid) t+=PTS_MOTM; return t; }
+const SAISON_MIN=3, SAISON_K=3, ECLAT=9;   // profil de saison a partir de 3 matchs ; score « pondere » (3 matchs moyens ajoutes) ; coup d'eclat = match a 9 pts ou plus
+function moyEquipe(){ let t=0,n=0; for(const m of played()){ if(m.date<seasonStart()) continue; for(const pid of Object.keys(m.stats||{})){ const r=rec(m,pid); if(!r||!player(pid)) continue; t+=ptsMatch(m,pid,r); n++; } } return n?t/n:0; }
 function profilPts(pid){
-  let n=0,d=0,t=0;
-  for(const m of played()){ if(m.date<seasonStart()) continue; const r=rec(m,pid); if(!r) continue; n++; if(detaille(r)) d++; t+=ptsMatch(m,pid,r); }
-  return n?{n,d,pts:t/n,ok:(n-d)<n*3/5}:null;
+  let n=0,d=0,t=0,ec=0,best=null; const mu=moyEquipe();
+  for(const m of played()){ if(m.date<seasonStart()) continue; const r=rec(m,pid); if(!r) continue; n++; const p=ptsMatch(m,pid,r); t+=p;
+    if(detaille(r)) d++; if(p>=ECLAT) ec++; if(detaille(r)&&(!best||p>best.pts)) best={m,pts:p}; }
+  // moyenne ramenee vers celle de l'equipe quand le joueur a peu joue : briller sur 9 matchs compte plus que sur 2
+  return n?{n,d,moy:t/n,pts:(t+SAISON_K*mu)/(n+SAISON_K),eclats:ec,best,ok:n>=SAISON_MIN}:null;
 }
 function etoilesPts(p){ return p==null||p<=0?0:p<2?1:p<4?2:p<6?3:p<9?4:5; }
 function profilGta(pid){ const x=profilPts(pid); return x&&x.ok?etoilesPts(x.pts):0; }
-function profilsGta(){ return players(true).map(p=>({p,x:profilPts(p.id)})).filter(o=>o.x&&o.x.ok).map(o=>({pid:o.p.id,p:o.p,pts:o.x.pts,n:o.x.n,lvl:etoilesPts(o.x.pts)})).sort((a,b)=>b.pts-a.pts||b.n-a.n); }
+function profilsGta(){ return players(true).map(p=>({p,x:profilPts(p.id)})).filter(o=>o.x&&o.x.ok).map(o=>({pid:o.p.id,p:o.p,pts:o.x.pts,n:o.x.n,eclats:o.x.eclats,lvl:etoilesPts(o.x.pts)})).sort((a,b)=>b.pts-a.pts||b.eclats-a.eclats||b.n-a.n); }
 function profilsMatch(m){ return Object.keys(m.stats||{}).map(pid=>({pid,r:rec(m,pid)})).filter(o=>detaille(o.r)&&player(o.pid)).map(o=>{ const pts=ptsMatch(m,o.pid,o.r); return {pid:o.pid,p:player(o.pid),pts,lvl:etoilesPts(pts)}; }).sort((a,b)=>b.pts-a.pts); }
 function dernierAnalyse(pid){ return played().filter(m=>m.date>=seasonStart()&&(pid?detaille(rec(m,pid)):profilsMatch(m).length)).sort((a,b)=>b.date.localeCompare(a.date))[0]||null; }
-const PTS_AIDE='3 pts par but, 2 par passe décisive, 1 si homme du match, 0,5 par tir cadré, contre ou arrêt, 2 par penalty arrêté, −1 par penalty raté, plus ou moins 0,5 par ballon récupéré ou perdu, −0,25 par faute, −2 par csc ou exclusion. 0 étoile : 0 ou moins ; 1 : moins de 2 ; 2 : moins de 4 ; 3 : moins de 6 ; 4 : moins de 9 ; 5 : 9 et plus. Profil de saison : moyenne par match, seulement si les stats détaillées (récupérations, pertes) sont renseignées sur plus de 2 matchs sur 5 du joueur. Sinon, on garde les profils par match.';
+const PTS_AIDE='3 pts par but, 2 par passe décisive, 1 si homme du match, 0,5 par tir cadré, contre ou arrêt, 2 par penalty arrêté, −1 par penalty raté, plus ou moins 0,5 par ballon récupéré ou perdu, −0,25 par faute, −2 par csc ou exclusion. 0 étoile : 0 ou moins ; 1 : moins de 2 ; 2 : moins de 4 ; 3 : moins de 6 ; 4 : moins de 9 ; 5 : 9 et plus. Profil de saison : à partir de 3 matchs joués ; c’est la moyenne par match, ramenée vers la moyenne de l’équipe comme si on ajoutait 3 matchs moyens : briller sur 9 matchs compte plus que briller sur 2. Coup d’éclat : un match à 9 pts ou plus (5 étoiles). À la une : la performance exceptionnelle d’un des 2 derniers matchs analysés (9 pts ou plus), sinon le meilleur profil de la saison.';
 function auraPath(len,seed){
   let d=''; const N=20;
   for(let i=0;i<N*2;i++){ const a=Math.PI*2*i/(N*2)-Math.PI/2, u=(1-Math.sin(a))/2;
@@ -1558,9 +1573,11 @@ function arcsSvg(n){
   return s;
 }
 function starCard(cls){
-  if(getSkin()==='gta'){ const t=profilsGta()[0]; let key;
-    if(t){ key='s:'+t.pid; enregistrerCarte(key,specSaison(t.pid)); }
-    else { const m=dernierAnalyse(); if(!m) return ''; const b=profilsMatch(m)[0]; key='m:'+m.id+':'+b.pid; enregistrerCarte(key,specMatch(m,b.pid)); }
+  if(getSkin()==='gta'){ const t=profilsGta()[0], m=dernierAnalyse(), rec2=played().filter(x=>x.date>=seasonStart()).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2).map(x=>x.id); let key;
+    const b=m&&rec2.includes(m.id)?profilsMatch(m)[0]:null;
+    if(b&&b.pts>=ECLAT){ key='x:'+m.id+':'+b.pid; enregistrerCarte(key,Object.assign(specMatch(m,b.pid),{t1:'Performance exceptionnelle'})); }
+    else if(t){ key='s:'+t.pid; enregistrerCarte(key,specSaison(t.pid)); }
+    else { if(!m) return ''; const bb=profilsMatch(m)[0]; if(!bb) return ''; key='m:'+m.id+':'+bb.pid; enregistrerCarte(key,specMatch(m,bb.pid)); }
     return `<button class="star gimg ${cls}" data-a="carte" data-v="${esc(key)}" aria-label="Voir la carte en grand"><img data-carte="${esc(key)}" alt="Carte du meilleur profil"></button>`; }
   let s=starInfo(); if(!s) return '';
   s=Object.assign({},s,{lvl:Math.min(s.lvl,4)});
@@ -1647,13 +1664,13 @@ function gtaPages(chip,terr){   // fiche joueur (GTA) : profil criminel et Terri
     <div class="g-track"><div class="g-page">${chip}</div><div class="g-page">${terr}</div></div></div>`;
 }
 function gtaChip(pid){
+  // fiche joueur (GTA) : la carte du profil affichee directement (saison des 3 matchs, sinon son meilleur match analyse) ; un appui l'ouvre en grand
   const x=profilPts(pid); if(!x) return '';
-  if(x.ok){ const l=etoilesPts(x.pts); enregistrerCarte('s:'+pid,specSaison(pid)); return chipH(`Profil de saison · ${nf(x.pts,1)} pts par match`,GP[Math.max(1,l)],l,'','s:'+pid); }
-  const note=`<small class="g-note">Pas encore de profil de saison : stats détaillées sur ${x.d} match${x.d>1?'s':''} sur ${x.n} (il en faut plus de 2 sur 5).</small>`, m=dernierAnalyse(pid);
-  if(!m) return `<div class="g-chip" style="--gc:var(--muted)"><span>Profil criminel</span>${note}</div>`;
-  const pts=ptsMatch(m,pid), l=etoilesPts(pts);
-  enregistrerCarte('m:'+m.id+':'+pid,specMatch(m,pid));
-  return chipH(`Dernier match analysé, contre ${esc(m.opponent||'adversaire')} · ${nf(pts,1)} pts`,GP[Math.max(1,l)],l,note,'m:'+m.id+':'+pid);
+  let key='', cap='';
+  if(x.ok){ key='s:'+pid; enregistrerCarte(key,specSaison(pid)); cap=`Profil de saison · ${x.n} matchs${x.eclats?` · ${x.eclats} coup${x.eclats>1?'s':''} d’éclat`:''}`; }
+  else if(x.best){ key='m:'+x.best.m.id+':'+pid; enregistrerCarte(key,specMatch(x.best.m,pid)); cap=`Meilleur match analysé, contre ${esc(x.best.m.opponent||'adversaire')}. Profil de saison à partir de ${SAISON_MIN} matchs (${x.n} joué${x.n>1?'s':''}).`; }
+  if(!key) return `<div class="g-chip" style="--gc:var(--muted)"><span>Profil criminel</span><small class="g-note">Pas encore de profil : ${x.n} match${x.n>1?'s':''} joué${x.n>1?'s':''}, aucun analysé.</small></div>`;
+  return `<div class="g-carte"><button class="g-cimg" data-a="carte" data-v="${esc(key)}" aria-label="Ouvrir la carte en grand"><img data-carte="${esc(key)}" alt="Carte du profil criminel"></button><small class="g-note">${cap}</small></div>`;
 }
 /* Tableau (habillage GTA) : le profil de chaque joueur de la saison */
 function listeProfils(L,cle){ return `<ol>${L.map(o=>{const G=GP[Math.max(1,o.lvl)], k=cle(o); return `<li style="--gc:${G.c}"><button class="link pl" data-a="${k?'carte':'player'}" data-v="${esc(k||o.pid)}">${avatar(o.pid,30)}<span>${esc(shortName(o.p))}</span></button><span class="g-pn"><b>${G.n}</b><i role="img" aria-label="${o.lvl} étoile${o.lvl>1?'s':''} sur 5">${etoiles(o.lvl)}</i></span><span class="g-pts">${nf(o.pts,1)}</span></li>`;}).join('')}</ol>`; }
@@ -1663,7 +1680,7 @@ function profilsPanel(){
   if(L.length){ enregistrerCarte('rs',specRecap(L,'Profils de la saison','Points par match sur la saison',`Saison ${seasonStart().slice(0,4)}-${+seasonStart().slice(0,4)+1}`));
     return `<section class="panel g-list"><div class="sec-h"><h3>Profils criminels</h3><button class="btn sm" data-a="carte" data-v="rs">Partager</button></div><p class="muted small" style="margin:-4px 0 4px">Saison, points par match. Touche un joueur pour voir sa carte.</p>${listeProfils(L,o=>enregistrerCarte('s:'+o.pid,specSaison(o.pid))&&'s:'+o.pid)}${aideH()}</section>`; }
   const m=dernierAnalyse(); if(!m) return '';
-  return profilsMatchPanel(m,`Pas encore de profils de saison (il faut les stats détaillées sur plus de 2 matchs sur 5). Dernier match analysé, contre ${esc(m.opponent||'adversaire')} (${fdate(m.date,{day:'numeric',month:'short'})}).`);
+  return profilsMatchPanel(m,`Pas encore de profils de saison (il faut 3 matchs joués). Dernier match analysé, contre ${esc(m.opponent||'adversaire')} (${fdate(m.date,{day:'numeric',month:'short'})}).`);
 }
 function profilsMatchPanel(m,txt){
   const pm=profilsMatch(m); if(!pm.length) return '';
@@ -1684,7 +1701,7 @@ function specMatch(m,pid){ const r=rec(m,pid); if(!detaille(r)) return null; con
 function specSaison(pid){ const x=profilPts(pid); if(!x||!x.ok) return null; let g=0,a=0,b=0;
   for(const m of played()){ if(m.date<seasonStart()) continue; const r=rec(m,pid); if(!r) continue; g+=r.goals||0; a+=r.assists||0; if(detaille(r)) b+=bilanBallons(r); }
   const y=+seasonStart().slice(0,4);
-  return {k:'carte',nom:pname(player(pid)),lvl:etoilesPts(x.pts),pts:x.pts,t1:'Profil de la saison',t2:`${cfg().clubName} · saison ${y}-${y+1} · ${x.n} match${x.n>1?'s':''}`,ch:[[g,g>1?'buts':'but'],[a,a>1?'passes D.':'passe D.'],[x.n,x.n>1?'matchs':'match'],[(b>0?'+':'')+b,'bilan ballons']],parMatch:1}; }
+  return {k:'carte',nom:pname(player(pid)),lvl:etoilesPts(x.pts),pts:x.pts,t1:'Profil de la saison',t2:`${cfg().clubName} · saison ${y}-${y+1} · ${x.n} match${x.n>1?'s':''}`,ch:[[g,g>1?'buts':'but'],[a,a>1?'passes D.':'passe D.'],[x.eclats,x.eclats>1?'coups d’éclat':'coup d’éclat'],[(b>0?'+':'')+b,'bilan ballons']],parMatch:1}; }
 function specRecap(L,titre,sous,t2){ return {k:'recap',titre,sous,t1:cfg().clubName,t2,rows:L.slice(0,10).map(o=>[pname(o.p),o.lvl,o.pts])}; }
 function enregistrerCarte(key,spec){ if(spec) CARTES[key]=spec; return spec; }
 async function dessinerCarte(spec){
@@ -2525,6 +2542,7 @@ function bindInput(t){
   if(t.dataset.ef!=null&&S.editing){
     const f=t.dataset.ef;
     if(f.startsWith('p:')){ const [,pid,k]=f.split(':'); S.editing.stats[pid][k]=parseNum(t.value); }
+    else if(f==='lockGoals') S.editing.lock=t.checked?{goals:true}:null;
     else S.editing[f]=t.value;
     S.editDirty=true; refreshChecks(); return;
   }
