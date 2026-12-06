@@ -782,6 +782,63 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
 [data-skin="gta"] .aka.or{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),linear-gradient(90deg,rgba(255,61,139,.35),rgba(255,122,69,.25))}
 [data-skin="gta"] .aka.bronze{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),rgba(63,227,208,.1)}
 [data-skin="gta"] .aka.taquin{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 60%)}
+
+/* ===== Tableaux en grand ===== */
+.tw-z{display:flex;align-items:center;gap:6px;margin:8px 0 0 auto;padding:5px 11px;min-height:0;border-radius:999px;font-weight:600;font-size:.74rem;line-height:1.2;font-family:inherit;color:var(--muted);cursor:pointer;
+  background:var(--gl-btn,rgba(255,255,255,.08));border:1px solid var(--gl-bd,rgba(255,255,255,.14));box-shadow:var(--gl-hi,none)}
+.tw-z svg{width:14px;height:14px}.tw-z:hover{color:var(--ink)}
+#app .tw.tw-deb{cursor:zoom-in}#app .tw button,#app .tw a{cursor:pointer}
+html.tz-on,html.tz-on body{overflow:hidden}
+.tz-ov{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);color:var(--ink)}
+.tz-in{display:flex;flex-direction:column;width:100%;height:100%;padding:calc(env(safe-area-inset-top,0px) + 10px) max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(10px,env(safe-area-inset-left,0px))}
+.tz-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 10px}.tz-hd b{font-size:1.05rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tz-act{display:flex;align-items:center;gap:6px;flex:none}.tz-rot svg{width:16px;height:16px}.tz-rot[aria-pressed="true"]{color:var(--bib)}
+.tw.tz-sc{flex:0 1 auto;min-height:0;overflow:auto;cursor:auto;border-radius:18px;background:var(--gl,rgba(255,255,255,.06)) var(--gl-fond2,rgba(24,24,28,.8));border:1px solid var(--gl-bd,rgba(255,255,255,.14));box-shadow:var(--gl-hi,none)}
+.tz-sc table{width:max-content;min-width:100%;font-size:.8rem}
+.tz-sc th,.tz-sc td{padding:6px 7px!important;white-space:nowrap}
+.tz-sc thead th{position:sticky;top:0;z-index:2;background:var(--gl-col,#141416)}
+.tz-sc thead th:first-child{z-index:3}
+@media (orientation:portrait){.tz-ov.rot .tz-in{position:absolute;top:0;left:100%;width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg);
+  padding:10px calc(env(safe-area-inset-bottom,0px) + 10px) 10px calc(env(safe-area-inset-top,0px) + 10px)}}
+@media (orientation:portrait){.tz-ov.rot .tz-sc table{font-size:.76rem}.tz-ov.rot .tz-sc th,.tz-ov.rot .tz-sc td{padding:5px 5px!important}.tz-ov.rot .tz-sc th:first-child,.tz-ov.rot .tz-sc td:first-child{padding-left:8px!important}}
+@media (orientation:landscape){.tz-rot{display:none}}
+/* ===== Succes : emblemes ===== */
+.sc-panel{overflow:hidden}
+.sc-vit{position:relative;margin:4px 0 12px;padding:14px 12px 12px;border-radius:20px;text-align:center;isolation:isolate;overflow:hidden;
+  background:radial-gradient(70% 90% at 50% -10%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),var(--gl,rgba(255,255,255,.05));border:1px solid var(--gl-bd,rgba(255,255,255,.12));box-shadow:var(--gl-hi,none)}
+.sc-vit::before{content:"";position:absolute;left:50%;top:-40%;width:120%;height:110%;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0%,rgba(255,255,255,0) 160deg,rgba(255,255,255,.12) 180deg,rgba(255,255,255,0) 200deg);z-index:-1;pointer-events:none}
+.sc-vit-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.sc-vit-h b{font-size:1.05rem}.sc-vit-h span{font-size:.78rem;opacity:.75}
+.sc-vit-r{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:6px 0 10px}
+.sc-ped{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;max-width:120px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.sc-ped .sc2-e{width:78px;height:78px}.sc-ped.top .sc2-e{width:100px;height:100px}
+.sc-ped::after{content:"";width:70%;height:10px;margin-top:-8px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));order:1}
+.sc-ped b{order:2;font-size:.72rem;line-height:1.15}.sc-ped.top b{font-size:.8rem}
+.sc-vit-v{margin:14px 0;opacity:.7;font-size:.85rem}
+.sc-nivs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:8px;font-size:.7rem;opacity:.85}.sc-niv{display:inline-flex;align-items:center;gap:5px}
+.sc-niv i{width:9px;height:9px;border-radius:50%;background:var(--c)}.sc-niv.bronze{--c:linear-gradient(135deg,#FFE0BF,#8A4A1F)}.sc-niv.argent{--c:linear-gradient(135deg,#fff,#8E98A3)}.sc-niv.or{--c:linear-gradient(135deg,#FFF7C7,#B07D06)}.sc-niv.legende{--c:linear-gradient(135deg,#FFE1F7,#6E22C9)}.sc-niv.taquin{--c:linear-gradient(135deg,#EEE8F5,#655D73)}
+.sc-next{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 6px;padding:8px 12px 8px 8px;border-radius:18px;text-align:left;color:inherit;font:inherit;cursor:pointer;background:var(--gl-btn,rgba(255,255,255,.06));border:1px solid var(--gl-bd,rgba(255,255,255,.12));box-shadow:var(--gl-hi,none)}
+.sc-next>span:last-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sc-next .sc2-e{width:58px;height:58px;flex:none}.sc-next b{font-size:.92rem}.sc-next small{font-size:.68rem;opacity:.7}.sc-next .sc-prog{margin:2px 0}
+.sc-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.sc-cat{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:12px 2px -2px;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.sc2{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:10px 5px 9px;border-radius:18px;color:inherit;font:inherit;text-align:center;cursor:pointer;
+  background:var(--gl,rgba(255,255,255,.05));border:1px solid var(--gl-bd,rgba(255,255,255,.12));box-shadow:var(--gl-hi,none)}
+.sc2-e,.scd-e{position:relative;display:block;width:74px;height:74px;flex:none}
+.sc2-e svg,.scd-e svg{display:block;width:100%;height:100%;overflow:visible}
+.sc2-e::before,.scd-e::before{content:"";position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(closest-side,var(--hal,transparent),transparent);z-index:-1}
+.bronze{--hal:rgba(211,141,82,.32)}.argent{--hal:rgba(225,232,240,.28)}.or{--hal:rgba(255,210,63,.42)}.legende{--hal:rgba(228,107,255,.52)}.taquin{--hal:rgba(171,161,186,.22)}.lock{--hal:transparent}
+.sc2 b{font-size:.74rem;line-height:1.15;font-weight:700;overflow-wrap:anywhere}.sc2 small{font-size:.62rem;opacity:.62}.sc2 .sc-prog{width:78%;height:4px;margin:2px 0 0}
+.sc2-d{display:none;font-size:.7rem;opacity:.8;line-height:1.3}
+.sc2.lock b{opacity:.5}.sc2.lock{background:rgba(255,255,255,.02)}
+.sc2.legende:not(.lock){border-color:rgba(228,107,255,.5);box-shadow:var(--gl-hi,none),0 0 18px rgba(228,107,255,.22)}.sc2.or:not(.lock){border-color:rgba(255,210,63,.35)}
+.sc2:not(.lock) .sc2-e::after,.sc-ped .sc2-e::after,.scd:not(.lock) .scd-e::after{content:"";position:absolute;inset:6%;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:260% 100%;background-position:120% 0;mix-blend-mode:overlay;clip-path:circle(46%)}
+.legende .sc2-e::after,.legende.scd .scd-e::after{clip-path:polygon(50% 6%,84% 25%,84% 68%,50% 87%,16% 68%,16% 25%)!important}
+@media (prefers-reduced-motion:no-preference){.sc2.or:not(.lock) .sc2-e::after,.sc2.legende:not(.lock) .sc2-e::after,.sc-ped .sc2-e::after,.scd:not(.lock) .scd-e::after{animation:scShine 3.6s ease-in-out infinite}.sc2.legende:not(.lock) .sc2-e::after{animation-duration:2.6s}}
+@keyframes scShine{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+[data-skin="gta"] .sc2 b,[data-skin="gta"] .sc-ped b,[data-skin="gta"] .scd b{font-family:Anton,"Barlow Condensed",sans-serif;font-weight:400;letter-spacing:.03em;text-transform:uppercase}
+.scd{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 4px 2px;isolation:isolate}.scd-e{width:150px;height:150px;margin:4px 0 6px}.scd b{font-size:1.15rem}.scd p{margin:0;opacity:.85}.scd small{opacity:.75}.scd .sc-prog{width:80%}.scd-rare{margin-top:4px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
+.scd-niv{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.scd-niv.or{color:#FFD23F}.scd-niv.argent{color:#E6EBF0}.scd-niv.bronze{color:#F0B07A}.scd-niv.legende{color:#F2A6FF}.scd-niv.taquin{color:#C9BFD8}
+.rv-out .sc-grid2.rv-g{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:16px 0 18px}.rv-c{display:flex}.rv .sc2{flex:1;padding:14px 10px 12px}.rv .sc2-e{width:110px;height:110px}.rv .sc2 b{font-size:.95rem}.rv .sc2-d{display:block}
 </style>
 </head>
 <body>
@@ -1104,7 +1161,30 @@ function render(fromData){
   ambiance();
   remplirCartes();
   verifierNouveaux();
+  twMarquer();
 }
+/* ----- Tableaux : un appui (ou « Plein écran ») l'ouvre en grand, colonnes resserrees, en-tete et 1re colonne fixes ; « Paysage » le tourne sur un telephone tenu droit ----- */
+function twMarquer(){ document.querySelectorAll('#app .tw').forEach((tw,k)=>{ tw.dataset.tw=k; if(tw.nextElementSibling&&tw.nextElementSibling.classList.contains('tw-z')) return;
+    const b=document.createElement('button'); b.type='button'; b.className='tw-z'; b.dataset.a='twzoom'; b.dataset.v=k; b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voir en grand';
+    const deb=tw.scrollWidth>tw.clientWidth+4; tw.classList.toggle('tw-deb',deb); b.hidden=!deb; tw.after(b); }); twMaj(); }
+function twTitre(tw){ const sec=tw&&tw.closest('section,.panel'), h=sec&&sec.querySelector('h2,h3'); return h?h.textContent.replace(/\bi$/,'').trim():'Tableau'; }
+function twOuvrir(k){ const tw=document.querySelector(`#app .tw[data-tw="${k}"]`); if(!tw) return; let ov=document.getElementById('twz'), pref=null; try{ pref=localStorage.getItem('twrot'); }catch(e){}
+  const rot=pref==='1'||(pref!=='0'&&tw.classList.contains('tw-deb')&&innerHeight>innerWidth);
+  if(!ov){ ov=document.createElement('div'); ov.id='twz'; ov.className='tz-ov'+(rot?' rot':''); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); document.body.appendChild(ov); document.documentElement.classList.add('tz-on'); }
+  const t=twTitre(tw); ov.dataset.k=k; ov.dataset.t=t; ov.setAttribute('aria-label',t);
+  ov.innerHTML=`<div class="tz-in"><div class="tz-hd"><b>${esc(t)}</b><span class="tz-act"><button type="button" class="btn sm tz-rot" data-a="twrot" aria-pressed="${rot}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Paysage</button><button type="button" class="btn sm ghost" data-a="twx" aria-label="Fermer">✕</button></span></div><div class="tw tz-sc">${tw.innerHTML}</div></div>`;
+  const x=ov.querySelector('[data-a=twx]'); try{ x.focus({preventScroll:true}); }catch(e){} }
+function twMaj(){ const ov=document.getElementById('twz'); if(!ov) return; const tw=document.querySelector(`#app .tw[data-tw="${ov.dataset.k}"]`);
+  if(!tw||twTitre(tw)!==ov.dataset.t){ twFermer(); return; } const sc=ov.querySelector('.tz-sc'), x=sc.scrollLeft, y=sc.scrollTop; sc.innerHTML=tw.innerHTML; sc.scrollLeft=x; sc.scrollTop=y; }
+function twFermer(){ const ov=document.getElementById('twz'); if(ov) ov.remove(); document.documentElement.classList.remove('tz-on'); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a=twzoom],[data-a=twrot],[data-a=twx]');
+  if(b){ const a=b.dataset.a; if(a==='twzoom') twOuvrir(b.dataset.v); else if(a==='twx') twFermer();
+    else { const ov=document.getElementById('twz'); if(ov){ const on=ov.classList.toggle('rot'); b.setAttribute('aria-pressed',on); try{ localStorage.setItem('twrot',on?'1':'0'); }catch(_){} } } return; }
+  const z=e.target.closest('#twz [data-a]'); if(z&&!['sort','akapop','info'].includes(z.dataset.a)){ setTimeout(twFermer,0); return; }   // un nom ouvre sa fiche : on referme la vue en grand
+  const tw=e.target.closest('#app .tw.tw-deb'); if(tw&&!e.target.closest('[data-a],button,a,input,select,label,summary,textarea')) twOuvrir(tw.dataset.tw);
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!document.getElementById('pop')&&document.getElementById('twz')){ e.stopImmediatePropagation(); twFermer(); } },true);
 /* Ouverture d'un match joue : pluie de confettis si on a gagne, pluie d'emojis qui pleurent si on a perdu (rien pour un nul).
    Une fois par ouverture (pas a chaque rafraichissement des donnees) ; version plus douce si l'appareil demande moins d'animations (frequent sur telephone en economie d'energie). */
 function ambiance(){
@@ -1877,18 +1957,96 @@ function succesJoueur(pid){
   const prog=c=>c.tot?[T[c.tot],c.n]:c.motm?[cnt.motm,c.motm]:c.pts?[cnt.pts,c.pts]:c.collec?[gold.size,c.collec]:c.matchs?[cnt.matchs,c.matchs]:c.vict?[cnt.vict,c.vict]:c.serie?[best,c.serie]:c.aka?[A[c.aka[0]]||0,c.aka[1]]:null;
   return SUCCES.map(([id,i,t,d,niv,c])=>({id,i,t,d,niv,date:res[id]||null,prog:prog(c)}));
 }
-function tuileSucces(s){
-  const p=s.prog&&!s.date?`<div class="sc-prog"><i style="width:${Math.min(100,100*s.prog[0]/s.prog[1]).toFixed(0)}%"></i></div><small>${nf(Math.min(s.prog[0],s.prog[1]))} / ${nf(s.prog[1])}</small>`:'';
-  return `<div class="sc ${s.niv}${s.date?'':' lock'}" title="${esc(s.t+' : '+s.d)}"><div class="sc-i">${s.date?s.i:'🔒'}</div><b>${esc(s.t)}</b><span>${esc(s.d)}</span>${s.date?`<small>${fdate(s.date,{day:'numeric',month:'short',year:'numeric'})}</small>`:p}</div>`;
+/* emblemes des succes : une forme par rang (bronze = medaille crantee, argent = blason, or = rosace et lauriers, legende = hexagone aile, chambrage = tampon),
+   un pictogramme grave par succes, un ruban pour les paliers chiffres ; verrouille = metal eteint et chaines croisees */
+const SC_PAL={bronze:['#FFE0BF','#D38D52','#8A4A1F','#F0B07A','#2E1608'],argent:['#FFFFFF','#D9DFE5','#8E98A3','#F2F5F8','#1A1F25'],or:['#FFF7C7','#FFD23F','#B07D06','#FFE680','#2E2000'],
+  legende:['#FFE1F7','#E46BFF','#6E22C9','#FF8FE0','#170630'],taquin:['#EEE8F5','#ABA1BA','#655D73','#D3CBDE','#1A1622'],lock:['#7E7E87','#4E4E56','#2A2A30','#66666E','#101013']};
+const SC_NIV={bronze:'Bronze',argent:'Argent',or:'Or',legende:'Légende',taquin:'Chambrage'};
+const SC_CAT=[['att','Attaque',['but1','double','triple','quadruple','manita','buts10','buts25','buts50','sniper']],['jeu','Jeu et passes',['pd1','pdm2','pd10','joker']],
+  ['gk','Gardien',['arret1','videur','arrets10','pensave']],['def','Défense',['recup15']],['titres','Titres et alias',['motm1','motm3','eclat1','eclat3','combo2','combo3','legende','collec']],
+  ['fid','Fidélité',['matchs5','matchs10','matchs25','vict5','serie3','projo']],['chb','Chambrage',['pere']]];
+function scDefs(){ if(document.getElementById('sc-defs')) return; const d=document.createElement('div');
+  d.innerHTML=`<svg id="sc-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${Object.entries(SC_PAL).map(([k,c])=>`<linearGradient id="scm-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".38" stop-color="${c[1]}"/><stop offset=".7" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient><radialGradient id="scd-${k}" cx=".5" cy=".36" r=".72"><stop offset="0" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[4]}"/></radialGradient>`).join('')}
+    <linearGradient id="sc-chain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0F0F3"/><stop offset=".5" stop-color="#9A9AA3"/><stop offset="1" stop-color="#4C4C54"/></linearGradient><path id="sc-arc" d="M15 60 A45 45 0 0 1 105 60"/></defs></svg>`;
+  document.body.appendChild(d.firstChild); }
+const scPts=(cx,cy,R,r,n,a0)=>Array.from({length:n*2},(_,i)=>{ const a=Math.PI*i/n+(a0==null?-Math.PI/2:a0), k=i%2?r:R; return (cx+k*Math.cos(a)).toFixed(1)+','+(cy+k*Math.sin(a)).toFixed(1); }).join(' ');
+function scLaurier(m){ let o=''; for(const sg of [-1,1]) for(let i=0;i<7;i++){ const th=(24+i*15)*Math.PI/180, x=60+sg*56*Math.sin(th), y=64+56*Math.cos(th), ang=Math.atan2(-Math.sin(th),sg*Math.cos(th))*180/Math.PI+sg*28;
+  o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7.5" ry="3.2" fill="${m}" transform="rotate(${ang.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; } return o; }
+function scAiles(m){ let o=''; for(const sg of [-1,1]) for(let i=0;i<3;i++){ const x=60+sg*(44+i*3), y=40+i*13; o+=`<ellipse cx="${x}" cy="${y}" rx="${16-i*2}" ry="5" fill="${m}" opacity="${1-i*.15}" transform="rotate(${sg*(-18+i*14)} ${x} ${y})"/>`; } return o; }
+const SC_FORME={
+  bronze:(m,d)=>`<polygon points="${scPts(60,60,56,52.5,30)}" fill="${m}"/><circle cx="60" cy="60" r="46" fill="${d}"/><circle cx="60" cy="60" r="42" fill="none" stroke="${m}" stroke-width="2"/>`,
+  argent:(m,d)=>`<path d="M60 6 L104 20 V56 C104 86 86 104 60 115 C34 104 16 86 16 56 V20 Z" fill="${m}"/><path d="M60 15 L96 26 V56 C96 81 81 96 60 105 C39 96 24 81 24 56 V26 Z" fill="${d}"/><path d="M60 21 L90 30 V56 C90 78 77 91 60 99 C43 91 30 78 30 56 V30 Z" fill="none" stroke="${m}" stroke-width="1.6" opacity=".7"/>`,
+  or:(m,d)=>`${scLaurier(m)}<polygon points="${scPts(60,58,51,44,16)}" fill="${m}"/><circle cx="60" cy="58" r="39" fill="${d}"/><circle cx="60" cy="58" r="35" fill="none" stroke="${m}" stroke-width="2"/>`,
+  legende:(m,d)=>`${scAiles(m)}<polygon points="60,8 100,31 100,81 60,104 20,81 20,31" fill="${m}"/><polygon points="60,17 92,36 92,76 60,95 28,76 28,36" fill="${d}"/><polygon points="60,23 87,39 87,73 60,89 33,73 33,39" fill="none" stroke="${m}" stroke-width="1.6" opacity=".8"/>`,
+  taquin:(m,d)=>`<g transform="rotate(-10 60 60)"><circle cx="60" cy="60" r="56" fill="${d}"/><circle cx="60" cy="60" r="54" fill="none" stroke="${m}" stroke-width="3.5" stroke-dasharray="7 5"/><circle cx="60" cy="60" r="38" fill="none" stroke="${m}" stroke-width="2"/><text font-family="Inter,system-ui,sans-serif" font-size="8.5" font-weight="800" letter-spacing="2.2" fill="${m}"><textPath href="#sc-arc" xlink:href="#sc-arc" startOffset="50%" text-anchor="middle">CHAMBRAGE</textPath></text></g>`};
+const scBallon=(m,k,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${m}" stroke="${k}" stroke-width="${(r/10).toFixed(1)}"/><polygon points="${scPts(x,y,r*.4,r*.4,5/2,-Math.PI/2)}" fill="${k}"/>${[0,1,2,3,4].map(i=>{ const a=-Math.PI/2+i*2*Math.PI/5; return `<line x1="${(x+r*.4*Math.cos(a)).toFixed(1)}" y1="${(y+r*.4*Math.sin(a)).toFixed(1)}" x2="${(x+r*.95*Math.cos(a)).toFixed(1)}" y2="${(y+r*.95*Math.sin(a)).toFixed(1)}" stroke="${k}" stroke-width="${(r/10).toFixed(1)}"/>`; }).join('')}`;
+const scGant=(m,k)=>`${[0,1,2,3].map(i=>`<rect x="${44+i*8}" y="${i===0||i===3?40:35}" width="7" height="27" rx="3.5" fill="${m}" stroke="${k}" stroke-width="1.3"/>`).join('')}<rect x="30" y="56" width="19" height="8" rx="4" fill="${m}" stroke="${k}" stroke-width="1.3" transform="rotate(-38 40 60)"/><rect x="43" y="54" width="33" height="25" rx="9" fill="${m}" stroke="${k}" stroke-width="1.3"/><rect x="46" y="77" width="27" height="8" rx="2" fill="${k}" stroke="${m}" stroke-width="1.5"/>`;
+const scNum=(m,k,n)=>`<text x="58" y="79" text-anchor="middle" font-family="Anton,'Barlow Condensed',Impact,sans-serif" font-size="50" font-style="italic" font-weight="900" fill="${m}" stroke="${k}" stroke-width="2" paint-order="stroke">${n}</text>${scBallon(m,k,82,40,8)}`;
+const SC_ICO={
+  ballon:(m,k)=>scBallon(m,k,60,60,22),
+  but:(m,k)=>`${[44,52,60,68,76].map(x=>`<line x1="${x}" y1="46" x2="${x}" y2="76" stroke="${m}" stroke-width="1.2" opacity=".55"/>`).join('')}${[54,62,70].map(y=>`<line x1="38" y1="${y}" x2="82" y2="${y}" stroke="${m}" stroke-width="1.2" opacity=".55"/>`).join('')}<path d="M36 78 V44 H84 V78" fill="none" stroke="${m}" stroke-width="5" stroke-linejoin="round"/>${scBallon(m,k,71,71,7)}`,
+  num2:(m,k)=>scNum(m,k,2), num4:(m,k)=>scNum(m,k,4), num5:(m,k)=>scNum(m,k,5),
+  chapeau:(m,k)=>`<rect x="45" y="34" width="30" height="32" rx="3" fill="${m}" stroke="${k}" stroke-width="1.4"/><rect x="45" y="56" width="30" height="6" fill="${k}" opacity=".75"/><ellipse cx="60" cy="68" rx="25" ry="6.5" fill="${m}" stroke="${k}" stroke-width="1.5"/>`,
+  cible:(m,k)=>`<circle cx="58" cy="62" r="23" fill="none" stroke="${m}" stroke-width="4.5"/><circle cx="58" cy="62" r="14" fill="none" stroke="${m}" stroke-width="3.5"/><circle cx="58" cy="62" r="5.5" fill="${m}"/><line x1="88" y1="32" x2="61" y2="59" stroke="${m}" stroke-width="3.5" stroke-linecap="round"/><polygon points="59,61 60,51 69,60" fill="${m}"/><polygon points="88,32 96,30 90,38 86,40 84,34" fill="${m}" stroke="${k}" stroke-width="1"/>`,
+  passe:(m,k)=>`<circle cx="36" cy="74" r="7" fill="${m}" stroke="${k}" stroke-width="1.3"/><circle cx="84" cy="50" r="7" fill="${m}" stroke="${k}" stroke-width="1.3"/><path d="M42 66 Q56 30 74 44" fill="none" stroke="${m}" stroke-width="3.5" stroke-dasharray="5 4" stroke-linecap="round"/><polygon points="77,47 67,46 74,38" fill="${m}"/>${scBallon(m,k,52,48,6)}`,
+  notes:(m,k)=>`<ellipse cx="47" cy="75" rx="8" ry="5.5" fill="${m}" stroke="${k}" stroke-width="1.2" transform="rotate(-20 47 75)"/><ellipse cx="75" cy="68" rx="8" ry="5.5" fill="${m}" stroke="${k}" stroke-width="1.2" transform="rotate(-20 75 68)"/><rect x="52.5" y="41" width="3.5" height="34" fill="${m}"/><rect x="80.5" y="34" width="3.5" height="34" fill="${m}"/><polygon points="52.5,41 84,34 84,42 52.5,49" fill="${m}"/>`,
+  gant:(m,k)=>scGant(m,k),
+  penalty:(m,k)=>`<g transform="translate(-6 4) translate(60 60) scale(.82) translate(-60 -60)">${scGant(m,k)}</g>${scBallon(m,k,82,40,9)}`,
+  lunettes:(m,k)=>`<line x1="28" y1="54" x2="92" y2="54" stroke="${m}" stroke-width="3" stroke-linecap="round"/><rect x="32" y="52" width="24" height="16" rx="6" fill="${k}" stroke="${m}" stroke-width="3.5"/><rect x="64" y="52" width="24" height="16" rx="6" fill="${k}" stroke="${m}" stroke-width="3.5"/><path d="M56 57 Q60 52 64 57" fill="none" stroke="${m}" stroke-width="3"/><line x1="37" y1="56" x2="45" y2="56" stroke="${m}" stroke-width="1.6" opacity=".8"/><line x1="69" y1="56" x2="77" y2="56" stroke="${m}" stroke-width="1.6" opacity=".8"/>`,
+  briques:(m,k)=>`<rect x="34" y="42" width="52" height="38" rx="2" fill="${m}" stroke="${k}" stroke-width="1.4"/>${[54.5,67].map(y=>`<line x1="34" y1="${y}" x2="86" y2="${y}" stroke="${k}" stroke-width="2"/>`).join('')}${[[51,42,54.5],[69,42,54.5],[42,54.5,67],[60,54.5,67],[78,54.5,67],[51,67,80],[69,67,80]].map(([x,a,b])=>`<line x1="${x}" y1="${a}" x2="${x}" y2="${b}" stroke="${k}" stroke-width="2"/>`).join('')}`,
+  muraille:(m,k)=>`<rect x="38" y="46" width="44" height="36" fill="${m}" stroke="${k}" stroke-width="1.4"/>${[38,50,62,74].map(x=>`<rect x="${x}" y="37" width="8" height="10" fill="${m}" stroke="${k}" stroke-width="1.4"/>`).join('')}<line x1="38" y1="58" x2="82" y2="58" stroke="${k}" stroke-width="1.3" opacity=".7"/><line x1="38" y1="70" x2="82" y2="70" stroke="${k}" stroke-width="1.3" opacity=".7"/><path d="M53 82 V71 A7 7 0 0 1 67 71 V82 Z" fill="${k}"/>`,
+  joker:(m,k)=>`<g transform="rotate(-12 60 60)"><rect x="41" y="34" width="38" height="52" rx="5" fill="${m}" stroke="${k}" stroke-width="1.6"/><text x="60" y="71" text-anchor="middle" font-family="Anton,'Barlow Condensed',Impact,sans-serif" font-size="30" fill="${k}">J</text><polygon points="${scPts(48,43,4.5,2,5)}" fill="${k}"/><polygon points="${scPts(72,77,4.5,2,5)}" fill="${k}"/></g>`,
+  couronne:(m,k)=>`<path d="M33 74 L30 44 L46 57 L60 36 L74 57 L90 44 L87 74 Z" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/><rect x="33" y="72" width="54" height="9" rx="2" fill="${m}" stroke="${k}" stroke-width="1.5"/>${[[30,44],[60,36],[90,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${m}" stroke="${k}" stroke-width="1.4"/>`).join('')}<circle cx="60" cy="76.5" r="3" fill="${k}"/><circle cx="46" cy="76.5" r="2.2" fill="${k}"/><circle cx="74" cy="76.5" r="2.2" fill="${k}"/>`,
+  etoile:(m,k)=>`<polygon points="${scPts(60,61,26,11,5)}" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  etoiles:(m,k)=>`<polygon points="${scPts(37,70,12,5,5)}" fill="${m}" stroke="${k}" stroke-width="1.2"/><polygon points="${scPts(83,70,12,5,5)}" fill="${m}" stroke="${k}" stroke-width="1.2"/><polygon points="${scPts(60,56,21,9,5)}" fill="${m}" stroke="${k}" stroke-width="1.5"/>`,
+  eclair:(m,k)=>`<polygon points="66,30 41,65 57,65 50,90 80,52 63,52 71,30" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  boum:(m,k)=>`<polygon points="${scPts(60,60,27,13,10,-Math.PI/2+.15)}" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/><polygon points="${scPts(60,60,13,6.5,8)}" fill="${k}" opacity=".7"/>`,
+  trophee:(m,k)=>`<path d="M45 42 H37 C36 55 42 60 48 60" fill="none" stroke="${m}" stroke-width="3.5"/><path d="M75 42 H83 C84 55 78 60 72 60" fill="none" stroke="${m}" stroke-width="3.5"/><path d="M44 36 H76 V50 C76 62 69 70 60 70 C51 70 44 62 44 50 Z" fill="${m}" stroke="${k}" stroke-width="1.5"/><rect x="56" y="69" width="8" height="9" fill="${m}"/><rect x="45" y="77" width="30" height="8" rx="2" fill="${m}" stroke="${k}" stroke-width="1.5"/><polygon points="${scPts(60,51,6,2.6,5)}" fill="${k}"/>`,
+  jetons:(m,k)=>[2,1,0].map(i=>{ const y=72-i*11; return `<rect x="38" y="${y}" width="44" height="7" fill="${m}" stroke="${k}" stroke-width="1.2"/>${[44,52,60,68,76].map(x=>`<rect x="${x-1.5}" y="${y+1}" width="3" height="5" fill="${k}" opacity=".6"/>`).join('')}<ellipse cx="60" cy="${y}" rx="22" ry="7" fill="${m}" stroke="${k}" stroke-width="1.2"/>`; }).join('')+`<ellipse cx="60" cy="50" rx="13" ry="3.8" fill="none" stroke="${k}" stroke-width="1.4" stroke-dasharray="3 2.5"/>`,
+  calendrier:(m,k)=>`<rect x="36" y="40" width="48" height="42" rx="5" fill="${m}" stroke="${k}" stroke-width="1.5"/><rect x="36" y="40" width="48" height="11" rx="5" fill="${k}" opacity=".55"/>${[46,70].map(x=>`<rect x="${x}" y="34" width="4.5" height="12" rx="2" fill="${m}" stroke="${k}" stroke-width="1.2"/>`).join('')}${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${42+c*10}" y="${56+r*8}" width="6" height="5" rx="1" fill="${k}" opacity="${r===2&&c===3?1:.45}"/>`).join('')).join('')}`,
+  stade:(m,k)=>`<ellipse cx="60" cy="61" rx="28" ry="19" fill="${m}" stroke="${k}" stroke-width="1.5"/><ellipse cx="60" cy="61" rx="20" ry="12" fill="${k}"/><rect x="47" y="54" width="26" height="14" rx="1.5" fill="${m}" opacity=".9"/><line x1="60" y1="54" x2="60" y2="68" stroke="${k}" stroke-width="1.2"/><circle cx="60" cy="61" r="3" fill="none" stroke="${k}" stroke-width="1.2"/>${[38,50,70,82].map(x=>`<line x1="${x}" y1="38" x2="${x}" y2="44" stroke="${m}" stroke-width="2.5" stroke-linecap="round"/>`).join('')}`,
+  flamme:(m,k)=>`<path d="M60 30 C71 44 83 52 79 70 C77 82 69 88 60 88 C50 88 41 82 41 70 C41 60 49 54 52 45 C56 53 58 58 62 60 C64 52 63 41 60 30 Z" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/><path d="M60 58 C66 66 70 70 68 77 C66 82 63 84 60 84 C56 84 52 81 52 76 C52 71 56 68 57 64 C58 67 59 68 61 69 C62 66 62 62 60 58 Z" fill="${k}" opacity=".6"/>`,
+  camera:(m,k)=>`<circle cx="45" cy="42" r="8.5" fill="${m}" stroke="${k}" stroke-width="1.4"/><circle cx="64" cy="42" r="8.5" fill="${m}" stroke="${k}" stroke-width="1.4"/><circle cx="45" cy="42" r="2.4" fill="${k}"/><circle cx="64" cy="42" r="2.4" fill="${k}"/><rect x="34" y="51" width="38" height="27" rx="4" fill="${m}" stroke="${k}" stroke-width="1.5"/><polygon points="72,58 88,50 88,79 72,71" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="42" cy="58" r="2.6" fill="${k}"/>`,
+  cadeau:(m,k)=>`<rect x="38" y="57" width="44" height="27" fill="${m}" stroke="${k}" stroke-width="1.5"/><rect x="35" y="48" width="50" height="10" rx="1.5" fill="${m}" stroke="${k}" stroke-width="1.5"/><rect x="56" y="48" width="8" height="36" fill="${k}" opacity=".6"/><ellipse cx="51" cy="43" rx="9" ry="5" fill="none" stroke="${m}" stroke-width="3.2" transform="rotate(-25 51 43)"/><ellipse cx="69" cy="43" rx="9" ry="5" fill="none" stroke="${m}" stroke-width="3.2" transform="rotate(25 69 43)"/>`};
+const SC_DESSIN={but1:['but'],double:['num2'],triple:['chapeau','×3'],quadruple:['num4'],manita:['num5'],buts10:['ballon','10'],buts25:['cible','25'],buts50:['ballon','50'],
+  pd1:['passe'],pdm2:['notes'],pd10:['passe','10'],arret1:['gant'],videur:['lunettes'],arrets10:['briques','10'],pensave:['penalty'],recup15:['muraille','15'],sniper:['cible'],joker:['joker'],
+  motm1:['couronne'],motm3:['couronne','×3'],eclat1:['etoile'],eclat3:['etoiles'],combo2:['eclair','×2'],combo3:['boum','×3'],legende:['trophee'],collec:['jetons','5'],
+  matchs5:['calendrier','5'],matchs10:['calendrier','10'],matchs25:['stade','25'],vict5:['trophee','5'],serie3:['flamme','3'],projo:['camera'],pere:['cadeau','×3']};
+function scChaines(){ let o='<g class="sc-ch">';
+  for(const [x1,y1,x2,y2] of [[4,12,116,108],[116,12,4,108]]){ const L=Math.hypot(x2-x1,y2-y1), n=Math.round(L/12.5), ang=(Math.atan2(y2-y1,x2-x1)*180/Math.PI).toFixed(1);
+    for(let i=0;i<=n;i++){ const x=(x1+(x2-x1)*i/n).toFixed(1), y=(y1+(y2-y1)*i/n).toFixed(1), tr=`transform="rotate(${ang} ${x} ${y})"`;
+      o+=i%2?`<rect x="${(x-7.5).toFixed(1)}" y="${(y-2.2).toFixed(1)}" width="15" height="4.4" rx="2.2" fill="url(#sc-chain)" stroke="#0A0A0C" stroke-width=".9" ${tr}/>`
+        :`<ellipse cx="${x}" cy="${y}" rx="8.5" ry="5" fill="none" stroke="#050506" stroke-opacity=".75" stroke-width="5.4" ${tr}/><ellipse cx="${x}" cy="${y}" rx="8.5" ry="5" fill="none" stroke="url(#sc-chain)" stroke-width="3.2" ${tr}/>`; } }
+  return o+'<circle cx="60" cy="60" r="10" fill="none" stroke="#050506" stroke-opacity=".75" stroke-width="7"/><circle cx="60" cy="60" r="10" fill="none" stroke="url(#sc-chain)" stroke-width="4.6"/></g>'; }
+function embleme(s,lock){ scDefs(); const pal=lock?'lock':s.niv, m=`url(#scm-${pal})`, d=`url(#scd-${pal})`, k=SC_PAL[pal][4], ds=SC_DESSIN[s.id]||['etoile'], ic=SC_ICO[ds[0]]||SC_ICO.etoile, ru=ds[1];
+  const dy=(s.niv==='or'?-2:s.niv==='argent'?-3:0)-(ru?6:0);
+  return `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">${(SC_FORME[s.niv]||SC_FORME.bronze)(m,d)}<g transform="translate(0 ${dy})">${ic(m,k)}</g>${ru?`<path d="M24 88 H96 L90 96 L96 104 H24 L30 96 Z" fill="${m}" stroke="${k}" stroke-width="1.2"/><text x="60" y="100" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="900" fill="${k}">${ru}</text>`:''}${lock?scChaines():''}</svg>`; }
+function tuileSucces(s,pid){
+  const lock=!s.date, p=s.prog&&lock?`<span class="sc-prog"><i style="width:${Math.min(100,100*s.prog[0]/s.prog[1]).toFixed(0)}%"></i></span><small>${nf(Math.min(s.prog[0],s.prog[1]))} / ${nf(s.prog[1])}</small>`:'';
+  return `<button type="button" class="sc2 ${s.niv}${lock?' lock':''}" data-a="scd" data-v="${esc((pid||'')+'|'+s.id)}" aria-label="${esc(s.t+(lock?' (verrouillé)':' (débloqué)')+' : '+s.d)}"><span class="sc2-e">${embleme(s,lock)}</span><b>${esc(s.t)}</b><span class="sc2-d">${esc(s.d)}</span>${lock?(p||'<small>Enchaîné</small>'):`<small>${fdate(s.date,{day:'numeric',month:'short',year:'numeric'})}</small>`}</button>`;
 }
+function succesDetail(pid,id){
+  const L=succesJoueur(pid), sc=L.find(x=>x.id===id); if(!sc) return; const lock=!sc.date;
+  const tous=players(true).filter(p=>played().some(m=>rec(m,p.id))), n=tous.filter(p=>succesJoueur(p.id).some(x=>x.id===id&&x.date)).length;
+  popOuvrir(`<div class="pop-hd"><span class="scd-niv ${sc.niv}">${SC_NIV[sc.niv]||''}</span>${POPX}</div><div class="scd ${sc.niv}${lock?' lock':''}"><span class="scd-e">${embleme(sc,lock)}</span><b>${esc(sc.t)}</b><p>${esc(sc.d)}</p>
+    ${lock?(sc.prog?`<div class="sc-prog big"><i style="width:${Math.min(100,100*sc.prog[0]/sc.prog[1]).toFixed(0)}%"></i></div><small>${esc(shortName(player(pid)))} : ${nf(Math.min(sc.prog[0],sc.prog[1]))} / ${nf(sc.prog[1])}</small>`:`<small>Encore enchaîné pour ${esc(shortName(player(pid)))}.</small>`):`<small>Débloqué par ${esc(shortName(player(pid)))} le ${fdate(sc.date,{day:'numeric',month:'long',year:'numeric'})}</small>`}
+    <small class="scd-rare">${n?`Débloqué par ${n} joueur${n>1?'s':''} sur ${tous.length}`:'Personne ne l’a encore débloqué'}</small></div>`,sc.t); }
 function vSucces(){
   const ps=players(true).filter(p=>played().some(m=>rec(m,p.id))); if(!ps.length) return '<section class="panel"><p class="muted">Aucun joueur n’a encore joué de match.</p></section>';
-  const me=(myProfile()||{}).playerId, pid=(S.succesPid&&player(S.succesPid))?S.succesPid:(ps.some(p=>p.id===me)?me:ps[0].id), L=succesJoueur(pid), n=L.filter(s=>s.date).length;
-  const ordre={legende:0,or:1,argent:2,bronze:3,taquin:4}, deb=L.filter(s=>s.date).sort((a,b)=>b.date.localeCompare(a.date)||ordre[a.niv]-ordre[b.niv]), bloq=L.filter(s=>!s.date).sort((a,b)=>ordre[b.niv]-ordre[a.niv]);
-  return `<div class="stack"><section class="panel"><div class="sec-h"><h2>Succès</h2>${info('Les succès se débloquent une fois pour toutes, avec la date du match où ils ont été obtenus. Les succès encore verrouillés sont grisés, avec la progression quand elle se compte. À ta connexion, tes nouveaux succès s’ouvrent en animation.','Explication des succès')}</div>
+  const me=(myProfile()||{}).playerId, pid=(S.succesPid&&player(S.succesPid))?S.succesPid:(ps.some(p=>p.id===me)?me:ps[0].id), L=succesJoueur(pid), n=L.filter(s=>s.date).length, byId=Object.fromEntries(L.map(x=>[x.id,x]));
+  const rang={legende:0,or:1,argent:2,bronze:3,taquin:4}, deb=L.filter(s=>s.date).sort((a,b)=>rang[a.niv]-rang[b.niv]||b.date.localeCompare(a.date));
+  const vit=deb.slice(0,3), vitO=vit.length===3?[vit[1],vit[0],vit[2]]:vit;   // le plus beau au centre
+  const proche=L.filter(s=>!s.date&&s.prog&&s.prog[0]>0).sort((a,b)=>b.prog[0]/b.prog[1]-a.prog[0]/a.prog[1])[0];
+  const cpt=Object.keys(SC_NIV).map(k=>{ const t=L.filter(s=>s.niv===k); return t.length?`<span class="sc-niv ${k}"><i></i>${SC_NIV[k]} ${t.filter(s=>s.date).length}/${t.length}</span>`:''; }).join('');
+  const cats=SC_CAT.map(([c,lib,ids])=>{ const T=ids.map(id=>byId[id]).filter(Boolean); if(!T.length) return ''; const o=T.filter(s=>s.date).concat(T.filter(s=>!s.date));
+    return `<div class="sc-cat"><span>${esc(lib)}</span><span>${T.filter(s=>s.date).length} / ${T.length}</span></div>${o.map(s=>tuileSucces(s,pid)).join('')}`; }).join('');
+  return `<div class="stack"><section class="panel sc-panel"><div class="sec-h"><h2>Succès</h2>${info('Les succès se débloquent une fois pour toutes, avec la date du match où ils ont été obtenus. Tant qu’ils ne sont pas débloqués, ils restent enchaînés, avec la progression quand elle se compte. Touche un emblème pour son détail et le nombre de joueurs qui l’ont. À ta connexion, tes nouveaux succès s’ouvrent en animation.','Explication des succès')}</div>
     <div class="sc-who">${ps.map(p=>`<button data-a="succesp" data-v="${p.id}" ${p.id===pid?'aria-current="true"':''}>${avatar(p.id,40)}<span>${esc(shortName(p))}</span></button>`).join('')}</div>
-    <div class="sc-sum"><b>${esc(pname(player(pid)))}</b><span>${n} / ${L.length} débloqués</span><div class="sc-prog big"><i style="width:${(100*n/L.length).toFixed(0)}%"></i></div></div>
-    <div class="sc-grid">${deb.concat(bloq).map(tuileSucces).join('')}</div></section></div>`;
+    <div class="sc-vit${vit.length?'':' vide'}"><div class="sc-vit-h"><b>${esc(pname(player(pid)))}</b><span>${n} / ${L.length} débloqués</span></div>
+      ${vit.length?`<div class="sc-vit-r">${vitO.map(s=>`<button type="button" class="sc-ped ${s.niv}${s===vit[0]?' top':''}" data-a="scd" data-v="${esc(pid+'|'+s.id)}" aria-label="${esc(s.t)}"><span class="sc2-e">${embleme(s,false)}</span><b>${esc(s.t)}</b></button>`).join('')}</div>`:'<p class="sc-vit-v">La vitrine attend son premier succès.</p>'}
+      <div class="sc-prog big"><i style="width:${(100*n/L.length).toFixed(0)}%"></i></div><div class="sc-nivs">${cpt}</div></div>
+    ${proche?`<button type="button" class="sc-next" data-a="scd" data-v="${esc(pid+'|'+proche.id)}"><span class="sc2-e">${embleme(proche,true)}</span><span><small>Prochain à décrocher</small><b>${esc(proche.t)}</b><span class="sc-prog"><i style="width:${Math.min(100,100*proche.prog[0]/proche.prog[1]).toFixed(0)}%"></i></span><small>${nf(proche.prog[0])} / ${nf(proche.prog[1])} · ${esc(proche.d)}</small></span></button>`:''}
+    <div class="sc-grid2">${cats}</div></section></div>`;
 }
 /* ----- A la connexion : les nouveaux succes s'ouvrent (le logo chauffe et s'embrase, comme l'intro des compilations) ----- */
 function verifierNouveaux(){
@@ -1897,7 +2055,7 @@ function verifierNouveaux(){
   const L=succesJoueur(pid).filter(s=>s.date), vus=Array.isArray(mp.succes)?mp.succes:[], nv=L.filter(s=>!vus.includes(s.id)); if(!nv.length) return;
   const lg=clubLogo(), el=document.createElement('div'); el.className='rv'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Nouveaux succès');
   el.innerHTML=`<div class="rv-pack" data-rv="ouvrir"><div class="rv-ring"></div>${lg?`<img src="${esc(lg)}" alt="">`:'<div class="rv-ball">⚽</div>'}<b>${nv.length} nouveau${nv.length>1?'x':''} succès</b><small>Touche pour ouvrir</small></div>
-    <div class="rv-out"><h2>${nv.length>1?'Nouveaux succès débloqués':'Nouveau succès débloqué'}</h2><div class="sc-grid">${nv.map((s,k)=>`<div class="rv-c" style="--k:${k}">${tuileSucces(s)}</div>`).join('')}</div><button class="btn primary" data-rv="fin">Continuer</button></div>`;
+    <div class="rv-out"><h2>${nv.length>1?'Nouveaux succès débloqués':'Nouveau succès débloqué'}</h2><div class="sc-grid2 rv-g">${nv.map((s,k)=>`<div class="rv-c" style="--k:${k}">${tuileSucces(s,pid)}</div>`).join('')}</div><button class="btn primary" data-rv="fin">Continuer</button></div>`;
   document.body.appendChild(el);
   const ouvrir=()=>{ if(el.classList.contains('ouvert')) return; el.classList.add('boum'); setTimeout(()=>el.classList.add('ouvert'),650); };
   const fin=async()=>{ el.remove(); const me=myProfile(); if(me) await write('profiles/'+S.uid,Object.assign(stripId(me),{succes:L.map(s=>s.id),updatedAt:Date.now()})); };
@@ -3092,6 +3250,7 @@ document.addEventListener('click', async e=>{
   if(a==='lball'){ S.lbAll=!S.lbAll; render(); }
   if(a==='gpage'){ const pg=b.closest('.g-pages'), tr=pg&&pg.querySelector('.g-track'); if(tr){ pg.classList.toggle('p2',b.dataset.v==='1'); pg.classList.toggle('p3',b.dataset.v==='2'); tr.scrollTo({left:(+b.dataset.v)*(tr.clientWidth+14)}); } }
   if(a==='comportement'){ toast(b.dataset.f==='a4'?'Préparation de l’image A4…':'Préparation de l’image…'); partagerComportement(b.dataset.v,b.dataset.k,b.dataset.f); }
+  if(a==='scd'){ const [p,id]=b.dataset.v.split('|'); succesDetail(p||S.succesPid,id); }
   if(a==='akapop'){ const [mid,pid]=b.dataset.v.split('|'); akaPop(mid,pid); }
   if(a==='compo'){ ouvrirComportement(b.dataset.v,+(b.dataset.p||0)); }
   if(a==='succesp'){ S.succesPid=b.dataset.v; render(); window.scrollTo(0,0); }
