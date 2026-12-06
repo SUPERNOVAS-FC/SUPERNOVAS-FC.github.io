@@ -968,18 +968,19 @@ function vMatch(){
   if(m.planned) return vPlanned(m);
   const rows=Object.keys(m.stats||{}).map(pid=>({pid,r:rec(m,pid)})).filter(x=>x.r).sort((a,b)=>pname(player(a.pid)).localeCompare(pname(player(b.pid)),'fr'));
   const cols=statCols(false), gcols=statCols(true), gks=rows.filter(x=>x.r.gk);
-  let h=`<div class="stack"><div class="spread"><button class="btn ghost" data-a="back">‹ Matchs</button>
+  const aVid=!!(ytId(m.videoUrl)||(m.clips||[]).length);
+  let h=`<div class="stack"><div class="spread"><div class="row" style="gap:4px"><button class="btn ghost" data-a="back">‹ Matchs</button>${aVid?'<button class="btn sm" data-a="tovideo">▶ Vidéo</button>':''}</div>
     ${S.canEdit?`<div class="row"><button class="btn sm" data-a="editmatch" data-v="${m.id}">Modifier</button><button class="btn sm danger" data-a="delmatch" data-v="${m.id}">Supprimer</button></div>`:''}</div>`;
   h+=vBoard(m);
-  h+=vVideoBlock(m);
   h+=`<section class="panel"><h3>Feuille de match</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Joueur</th><th>Min</th><th>Poids</th>${cols.map(d=>`<th title="${esc(d.l)}">${esc(d.s)}</th>`).join('')}</tr></thead><tbody>
     ${rows.map(({pid,r})=>{const w=weightAt(pid,m.date);return `<tr><td><button class="link" data-a="player" data-v="${pid}">${esc(pname(player(pid)))}</button>${r.gk?' <span class="muted small">(G)</span>':''}${m.motm===pid?' <span title="Homme du match">★</span>':''}</td><td>${nf(r.min)}</td><td>${w?nf(w.kg,1)+' kg':'—'}</td>${cols.map(d=>`<td>${nf(r[d.k],d.dec||d.rating?1:0)}</td>`).join('')}</tr>`;}).join('')}</tbody></table></div>`:'<p class="muted">Aucun joueur saisi sur ce match.</p>'}</section>`;
-  if(getSkin()==='gta') h+=profilsMatchPanel(m);
-  const kms=rows.filter(x=>isNum(x.r.km)).sort((x,y)=>y.r.km-x.r.km);
-  if(kms.length){ const mx=kms[0].r.km; h+=`<section class="panel"><h3>Distance parcourue</h3>${kms.map(({pid,r})=>`<div class="cmp wide"><button class="link pl" data-a="player" data-v="${pid}">${avatar(pid,24)}<span>${esc(shortName(player(pid)))}</span></button><div class="cb"><i style="width:${100*r.km/mx}%"></i></div><b>${nf(r.km,2)} km</b></div>`).join('')}</section>`; }
-  h+=vEvalBlock(m,rows);
   if(gks.length&&gcols.length) h+=`<section class="panel"><h3>Gardiens</h3><div class="tw"><table><thead><tr><th>Gardien</th><th>Min dans les buts</th>${gcols.map(d=>`<th>${esc(d.s)}</th>`).join('')}<th>% arrêts</th></tr></thead><tbody>
     ${gks.map(({pid,r})=>`<tr><td>${esc(pname(player(pid)))}</td><td>${nf(r.gkMin)}</td>${gcols.map(d=>`<td>${nf(r[d.k])}</td>`).join('')}<td>${pct(r.saves||0,(r.saves||0)+(r.conceded||0))}</td></tr>`).join('')}</tbody></table></div></section>`;
+  const kms=rows.filter(x=>isNum(x.r.km)).sort((x,y)=>y.r.km-x.r.km);
+  if(kms.length){ const mx=kms[0].r.km; h+=`<section class="panel"><h3>Distance parcourue</h3>${kms.map(({pid,r})=>`<div class="cmp wide"><button class="link pl" data-a="player" data-v="${pid}">${avatar(pid,24)}<span>${esc(shortName(player(pid)))}</span></button><div class="cb"><i style="width:${100*r.km/mx}%"></i></div><b>${nf(r.km,2)} km</b></div>`).join('')}</section>`; }
+  if(getSkin()==='gta') h+=profilsMatchPanel(m);
+  h+=vEvalBlock(m,rows);
+  { const vb=vVideoBlock(m); if(vb) h+=`<div id="video-match">${vb}</div>`; }
   return h+'</div>';
 }
 
@@ -1058,7 +1059,7 @@ async function importAnalyse(files){
   for(const j of J.joueurs.slice(0,40)){
     const nom=impTxt(j&&j.nom,40); if(!nom) continue;
     const r={present:true,min:impNum(j.min,200)??dur};
-    for(const k of ['goals','assists','shots','shotsOn','recoveries','losses','dribbles','blocks','fouls','penMissed']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; }
+    for(const k of ['goals','assists','shots','shotsOn','recoveries','losses','dribbles','blocks','fouls','penMissed','ownGoals']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; }
     if(j.gk===true){ r.gk=true; r.gkMin=impNum(j.gkMin,200)??r.min; for(const k of ['saves','conceded','penSaved']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; } }
     const p=findByName(nom); if(p&&!stats[p.id]) stats[p.id]=r; else unknown.push({nom,r});
   }
@@ -2451,6 +2452,7 @@ document.addEventListener('click', async e=>{
   if(a==='menu'){ S.menu=!S.menu; renderNav(); }
   if(a==='menuclose'&&(e.target===b||b.dataset.x)){ S.menu=false; renderNav(); }
   if(a==='lball'){ S.lbAll=!S.lbAll; render(); }
+  if(a==='tovideo'){ const v=document.getElementById('video-match'); if(v) window.scrollTo({top:v.getBoundingClientRect().top+window.scrollY-70,behavior:'smooth'}); }
   if(a==='carte'){ ouvrirCarte(b.dataset.v); }
   if(a==='cartefermer'&&(e.target===b||b.dataset.x)){ S.carte=null; afficherCarte(); }
   if(a==='cartepartager'){ partagerCarte(); }
