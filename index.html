@@ -848,12 +848,12 @@ html.tz-on,html.tz-on body{overflow:hidden}
 .rv-out .sc-grid2.rv-g{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:16px 0 18px}.rv-c{display:flex}.rv .sc2{flex:1;padding:14px 10px 12px}.rv .sc2-e{width:110px;height:110px}.rv .sc2 b{font-size:.95rem}.rv .sc2-d{display:block}
 
 /* emblemes v2 : plus grands (rayons, ailes et couronne debordent), rayons qui tournent et etincelles */
-.sc2-e{width:88px;height:89px}.sc-ped .sc2-e{width:92px;height:93px}.sc-ped.top .sc2-e{width:122px;height:124px}.sc-next .sc2-e{width:64px;height:65px}.scd-e{width:190px;height:193px}.rv .sc2-e{width:128px;height:130px}
+.sc2-e{width:90px;height:90px}.sc-ped .sc2-e{width:94px;height:94px}.sc-ped.top .sc2-e{width:124px;height:124px}.sc-next .sc2-e{width:66px;height:66px}.scd-e{width:200px;height:200px}.rv .sc2-e{width:132px;height:132px}
 .sc-rays{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:no-preference){.sc-ped .sc-rays,.scd .sc-rays,.rv .sc-rays,.sc2.legende:not(.lock) .sc-rays{animation:scSpin 16s linear infinite}
   .sc-sp{transform-box:fill-box;transform-origin:center;animation:scTw 2.6s ease-in-out infinite}}
 @keyframes scSpin{to{transform:rotate(360deg)}}@keyframes scTw{0%,100%{transform:scale(.25);opacity:.15}50%{transform:scale(1);opacity:1}}
-.sc2:not(.lock) .sc2-e::after,.sc-ped .sc2-e::after,.scd:not(.lock) .scd-e::after{inset:18%}
+.sc2:not(.lock) .sc2-e::after,.sc-ped .sc2-e::after,.scd:not(.lock) .scd-e::after{inset:9% 15% 30% 15%;clip-path:ellipse(50% 50% at 50% 50%)!important}
 </style>
 </head>
 <body>
@@ -1198,7 +1198,7 @@ function twContenu(tw,piv){ const t=tw.querySelector('table'); if(!t||!t.tHead||
   for(let j=1;j<H2.length;j++) h+=`<tr><th class="piv-l">${H2[j].innerHTML}</th>${R.map(r=>`<td${r.cells[j].className?` class="${esc(r.cells[j].className)}"`:''}>${r.cells[j].innerHTML}</td>`).join('')}</tr>`;
   return h+'</tbody></table>'; }
 function twOuvrir(k){ const tw=document.querySelector(`#app .tw[data-tw="${k}"]`); if(!tw) return; let ov=document.getElementById('twz'), pref=null; try{ pref=localStorage.getItem('twpiv'); }catch(e){}
-  const nl=tw.querySelectorAll('tbody tr').length, piv=pref==='1'||(pref!=='0'&&nl<=10);
+  const piv=pref==='1';   // par defaut : joueurs en lignes, stats en colonnes ; « Basculer » inverse
   if(!ov){ ov=document.createElement('div'); ov.id='twz'; ov.className='tz-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); document.body.appendChild(ov); document.documentElement.classList.add('tz-on'); }
   ov.classList.toggle('piv',piv); const t=twTitre(tw); ov.dataset.k=k; ov.dataset.t=t; ov.setAttribute('aria-label',t);
   ov.innerHTML=`<div class="tz-in"><div class="tz-hd"><b>${esc(t)}</b><span class="tz-act"><button type="button" class="btn sm tz-piv" data-a="twpiv" aria-pressed="${piv}" title="Les joueurs en colonnes, les stats en lignes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 4h3a2 2 0 0 1 2 2v3M9 20H6a2 2 0 0 1-2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 7l2 2 2-2M6 17l-2-2-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Basculer</button><button type="button" class="btn sm ghost" data-a="twx" aria-label="Fermer">✕</button></span></div><div class="tw tz-sc">${twContenu(tw,piv)}</div><small class="tz-note">Version compacte : poids et colonnes vides retirés${piv?' · joueurs en colonnes':''}.</small></div>`;
@@ -1988,100 +1988,73 @@ function succesJoueur(pid){
 }
 /* emblemes des succes : une forme par rang (bronze = medaille crantee, argent = blason, or = rosace et lauriers, legende = hexagone aile, chambrage = tampon),
    un pictogramme grave par succes, un ruban pour les paliers chiffres ; verrouille = metal eteint et chaines croisees */
-const SC_PAL={bronze:['#FFE6C9','#E09A5C','#9A5524','#F5BC86'],argent:['#FFFFFF','#E3E8EE','#9AA4B0','#F7F9FB'],or:['#FFF9D1','#FFD84A','#C08A08','#FFEA8A'],
-  legende:['#FFF0FB','#F58CFF','#8A3BF0','#FFB0EC'],taquin:['#F6F0FF','#C6B8DA','#7E7290','#E6DCF2'],lock:['#7E7E87','#4E4E56','#2A2A30','#66666E']};
-const SC_COEUR={att:['#FFB25C','#F0383A','#4A0610'],jeu:['#7FD6FF','#2F6BFF','#0A1650'],gk:['#7DFFC2','#12B983','#03382A'],def:['#C9DBF0','#5579A6','#122036'],titres:['#FF9BE4','#B53CFF','#25074A'],
-  fid:['#FFE68A','#FF9F0A','#4A2200'],chb:['#FFC2EC','#FF5FB8','#4E0C34'],lock:['#5E5E66','#303036','#0E0E11']};
-const SC_RANG={bronze:1,argent:2,or:3,legende:3,taquin:0}, SC_O='#0B0710';
 const SC_NIV={bronze:'Bronze',argent:'Argent',or:'Or',legende:'Légende',taquin:'Chambrage'};
 const SC_CAT=[['att','Attaque',['but1','double','triple','quadruple','manita','buts10','buts25','buts50','sniper']],['jeu','Jeu et passes',['pd1','pdm2','pd10','joker']],
   ['gk','Gardien',['arret1','videur','arrets10','pensave']],['def','Défense',['recup15']],['titres','Titres et alias',['motm1','motm3','eclat1','eclat3','combo2','combo3','legende','collec']],
   ['fid','Fidélité',['matchs5','matchs10','matchs25','vict5','serie3','projo']],['chb','Chambrage',['pere']]];
 function scCat(id){ const c=SC_CAT.find(x=>x[2].includes(id)); return c?c[0]:'titres'; }
-function scDefs(){ if(document.getElementById('sc-defs')) return; const d=document.createElement('div'), gl=(id,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".4" stop-color="${c[1]}"/><stop offset=".72" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient>`;
+/* emblemes = vrais jetons de poker vus en legere perspective : face metal (bronze, argent, or, holographique pour la legende, bonbon pour le chambrage),
+   8 inserts rayes aux couleurs de la categorie, anneau perle, incrustation ivoire avec l'emoji, reflets ; la pile grandit avec le rang (1 a 4 jetons) */
+const SC_MAT={bronze:{f:['#F6C08C','#C8763A','#6E3712'],ins:'#FFF3E4',ring:'#55280C',inl:['#FFFBF4','#EBD2B4'],bord:'#9A5524',n:1},
+  argent:{f:['#FFFFFF','#C2CCD6','#5F6976'],ins:'#FFFFFF',ring:'#3F4853',inl:['#FFFFFF','#DCE3EA'],bord:'#8E98A3',n:2},
+  or:{f:['#FFF3B0','#E6A91E','#7A4F00'],ins:'#FFFDF3',ring:'#5E3C00',inl:['#FFFEF6','#F2DFA6'],bord:'#C08A08',n:3},
+  legende:{f:['#FF8FE0','#9B5BFF','#3FE3D0','#FFD86A'],ins:'#FFFFFF',ring:'#24094D',inl:['#FFFFFF','#E9DBFF'],bord:'#8A3BF0',n:4},
+  taquin:{f:['#FFD3F1','#FF62BC','#8E1C61'],ins:'#FFFFFF',ring:'#5E0F3E',inl:['#FFF7FC','#FFDDF0'],bord:'#D23A92',n:1},
+  lock:{f:['#7E7E86','#4B4B53','#24242A'],ins:'#8C8C94',ring:'#18181C',inl:['#43434A','#26262B'],bord:'#5A5A62',n:1}};
+const SC_ACC={att:'#E8303A',jeu:'#2F6BFF',gk:'#12B983',def:'#5579A6',titres:'#B53CFF',fid:'#FF9F0A',chb:'#FF5FB8',lock:'#3A3A42'};
+const SC_VAL={triple:'×3',buts10:'10',buts25:'25',buts50:'50',pd10:'10',arrets10:'10',recup15:'15',motm3:'×3',eclat3:'×3',combo2:'×2',combo3:'×3',collec:'5',matchs5:'5',matchs10:'10',matchs25:'25',vict5:'5',serie3:'3',pere:'×3'};
+function scDefs(){ if(document.getElementById('sc-defs')) return; const d=document.createElement('div');
+  const lin=(id,c,x2,y2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${c.map((v,i)=>`<stop offset="${(i/(c.length-1)).toFixed(2)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
   d.innerHTML=`<svg id="sc-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-    ${Object.entries(SC_PAL).map(([k,c])=>gl('scm-'+k,c)+`<radialGradient id="sca-${k}" cx="60" cy="60" r="72" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c[1]}" stop-opacity=".8"/><stop offset=".5" stop-color="${c[1]}" stop-opacity=".28"/><stop offset="1" stop-color="${c[1]}" stop-opacity="0"/></radialGradient><radialGradient id="scy-${k}" cx="60" cy="60" r="78" gradientUnits="userSpaceOnUse"><stop offset=".25" stop-color="${c[0]}" stop-opacity=".95"/><stop offset="1" stop-color="${c[1]}" stop-opacity="0"/></radialGradient>`).join('')}
-    ${Object.entries(SC_COEUR).map(([k,c])=>`<radialGradient id="scc-${k}" cx=".5" cy=".3" r=".78"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient><linearGradient id="scr-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>`).join('')}
-    <linearGradient id="sci" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE0EF"/></linearGradient><linearGradient id="sci-lock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C9CA5"/><stop offset="1" stop-color="#66666E"/></linearGradient>
-    <linearGradient id="scg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <clipPath id="scq-bronze"><circle cx="60" cy="60" r="44"/></clipPath><clipPath id="scq-argent"><path d="M60 16 L94 27 V56 C94 79 81 94 60 103 C39 94 26 79 26 56 V27 Z"/></clipPath><clipPath id="scq-or"><circle cx="60" cy="60" r="39.5"/></clipPath>
-    <clipPath id="scq-legende"><polygon points="60,17 92,36 92,76 60,95 28,76 28,36"/></clipPath><clipPath id="scq-taquin"><circle cx="60" cy="60" r="39"/></clipPath>
-    <linearGradient id="sc-chain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0F0F3"/><stop offset=".5" stop-color="#9A9AA3"/><stop offset="1" stop-color="#4C4C54"/></linearGradient><path id="sc-arc" d="M13 60 A47 47 0 0 1 107 60"/></defs></svg>`;
+    ${Object.entries(SC_MAT).map(([k,M])=>lin('scf-'+k,k==='legende'?M.f:[M.f[0],M.f[1],M.f[2],M.f[1]],1,1)+lin('scs-'+k,[M.f[2],M.f[1],M.f[2],'#000'],1,0)
+      +`<radialGradient id="scn-${k}" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="${M.inl[0]}"/><stop offset="1" stop-color="${M.inl[1]}"/></radialGradient>`
+      +`<radialGradient id="sca-${k}" cx="60" cy="58" r="68" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${M.f[1]}" stop-opacity=".75"/><stop offset=".55" stop-color="${M.f[1]}" stop-opacity=".22"/><stop offset="1" stop-color="${M.f[1]}" stop-opacity="0"/></radialGradient>`).join('')}
+    <radialGradient id="scl" cx=".3" cy=".2" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
+    <radialGradient id="scsh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <filter id="sce" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".45"/></filter>
+    <filter id="scgr"><feColorMatrix type="saturate" values="0"/></filter>
+    <linearGradient id="sc-chain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0F0F3"/><stop offset=".5" stop-color="#9A9AA3"/><stop offset="1" stop-color="#4C4C54"/></linearGradient></defs></svg>`;
   document.body.appendChild(d.firstChild); }
-const scPts=(cx,cy,R,r,n,a0)=>Array.from({length:n*2},(_,i)=>{ const a=Math.PI*i/n+(a0==null?-Math.PI/2:a0), k=i%2?r:R; return (cx+k*Math.cos(a)).toFixed(1)+','+(cy+k*Math.sin(a)).toFixed(1); }).join(' ');
-function scLaurier(m){ let o=''; for(const sg of [-1,1]) for(let i=0;i<7;i++){ const th=(22+i*15)*Math.PI/180, x=60+sg*60*Math.sin(th), y=62+60*Math.cos(th), ang=Math.atan2(-Math.sin(th),sg*Math.cos(th))*180/Math.PI+sg*28;
-  o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="9" ry="3.8" fill="${m}" stroke="${SC_O}" stroke-width="1.4" transform="rotate(${ang.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; } return o; }
-function scAiles(f,big){ let o=''; for(const sg of [-1,1]) for(let i=big?3:2;i>=0;i--){ const x=60+sg*(big?50+i*2:46+i*2), y=(big?30:40)+i*(big?14:13), rx=(big?24:17)-i*3;
-  o+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${big?7:5.5}" fill="${f}" stroke="${SC_O}" stroke-width="2" transform="rotate(${sg*(-24+i*16)} ${x} ${y})"/>`; } return o; }
-const scRayons=t=>`<g class="sc-rays">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6, b=a+.26; return `<polygon points="60,60 ${(60+80*Math.cos(a)).toFixed(1)},${(60+80*Math.sin(a)).toFixed(1)} ${(60+80*Math.cos(b)).toFixed(1)},${(60+80*Math.sin(b)).toFixed(1)}" fill="url(#scy-${t})"/>`; }).join('')}</g>`;
-const scEtoiles=(n,lock)=>!n?'':(n===1?[[60,-1,7.5]]:n===2?[[50,0,7],[70,0,7]]:[[44,2,6.5],[60,-4,8.5],[76,2,6.5]]).map(([x,y,r])=>`<polygon points="${scPts(x,y,r,r*.45,5)}" fill="url(#scm-${lock?'lock':'or'})" stroke="${SC_O}" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
-const scCouronne=lock=>`<path d="M42 8 L41 -7 L50 0 L60 -13 L70 0 L79 -7 L78 8 Z" fill="url(#scm-${lock?'lock':'or'})" stroke="${SC_O}" stroke-width="2" stroke-linejoin="round"/>${[[41,-7],[60,-13],[79,-7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${lock?'#55555D':'#FF3D8B'}" stroke="${SC_O}" stroke-width="1.3"/>`).join('')}`;
-const scGemmes=(f,lock)=>[[16,29],[104,29],[16,83],[104,83]].map(([x,y])=>`<polygon points="${x},${y-6} ${x+5},${y} ${x},${y+6} ${x-5},${y}" fill="${f}" stroke="${SC_O}" stroke-width="1.5"/>${lock?'':`<circle cx="${x-1.3}" cy="${y-2}" r="1.3" fill="#fff"/>`}`).join('');
 const scEtincelles=()=>[[112,10,0],[4,22,.8],[114,92,1.6],[2,100,2.2]].map(([x,y,dl])=>`<g transform="translate(${x} ${y})"><path class="sc-sp" style="animation-delay:${dl}s" d="M0 -8 L1.8 -1.8 L8 0 L1.8 1.8 L0 8 L-1.8 1.8 L-8 0 L-1.8 -1.8 Z" fill="#fff"/></g>`).join('');
-const SC_FORME={
-  bronze:(m,d)=>`<polygon points="${scPts(60,60,56,52,30)}" fill="${m}" stroke="${SC_O}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="60" cy="60" r="47.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><circle cx="60" cy="60" r="44" fill="${d}" stroke="${SC_O}" stroke-width="2.5"/>`,
-  argent:(m,d)=>`<path d="M60 4 L106 19 V56 C106 87 87 106 60 117 C33 106 14 87 14 56 V19 Z" fill="${m}" stroke="${SC_O}" stroke-width="3.5" stroke-linejoin="round"/><path d="M60 10 L100 23 V56 C100 83 84 100 60 110 C36 100 20 83 20 56 V23 Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><path d="M60 16 L94 27 V56 C94 79 81 94 60 103 C39 94 26 79 26 56 V27 Z" fill="${d}" stroke="${SC_O}" stroke-width="2.5" stroke-linejoin="round"/>`,
-  or:(m,d)=>`<polygon points="${scPts(60,60,55,46,16)}" fill="${m}" stroke="${SC_O}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="60" cy="60" r="43" fill="${m}" stroke="${SC_O}" stroke-width="2"/><circle cx="60" cy="60" r="39.5" fill="${d}" stroke="${SC_O}" stroke-width="2.5"/>`,
-  legende:(m,d)=>`<polygon points="60,4 104,29 104,83 60,108 16,83 16,29" fill="${m}" stroke="${SC_O}" stroke-width="3.5" stroke-linejoin="round"/><polygon points="60,11 98,33 98,79 60,101 22,79 22,33" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><polygon points="60,17 92,36 92,76 60,95 28,76 28,36" fill="${d}" stroke="${SC_O}" stroke-width="2.5" stroke-linejoin="round"/>`,
-  taquin:(m,d)=>`<g transform="rotate(-10 60 60)"><circle cx="60" cy="60" r="56" fill="${m}" stroke="${SC_O}" stroke-width="3.5"/><circle cx="60" cy="60" r="52.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" stroke-opacity=".8"/><circle cx="60" cy="60" r="39" fill="${d}" stroke="${SC_O}" stroke-width="2.5"/><text font-family="Inter,system-ui,sans-serif" font-size="8.5" font-weight="900" letter-spacing="2.2" fill="#fff" stroke="${SC_O}" stroke-width=".7" paint-order="stroke"><textPath href="#sc-arc" xlink:href="#sc-arc" startOffset="50%" text-anchor="middle">CHAMBRAGE</textPath></text></g>`};
-const scBallon=(m,k,x,y,r)=>{ const P=(cx,cy,q,a0)=>Array.from({length:5},(_,i)=>{ const a=a0+i*2*Math.PI/5; return (cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1); }).join(' '), w=(r/11).toFixed(1);
-  let o=`<circle cx="${x}" cy="${y}" r="${r}" fill="${m}" stroke="${k}" stroke-width="${w}"/><polygon points="${P(x,y,r*.34,-Math.PI/2)}" fill="${k}"/>`;
-  for(let i=0;i<5;i++){ const a=-Math.PI/2+i*2*Math.PI/5, b=a+Math.PI/5, px=x+r*.74*Math.cos(b), py=y+r*.74*Math.sin(b);
-    o+=`<line x1="${(x+r*.34*Math.cos(a)).toFixed(1)}" y1="${(y+r*.34*Math.sin(a)).toFixed(1)}" x2="${(x+r*.62*Math.cos(a)).toFixed(1)}" y2="${(y+r*.62*Math.sin(a)).toFixed(1)}" stroke="${k}" stroke-width="${w}"/><polygon points="${P(px,py,r*.22,b)}" fill="${k}"/>`; }
-  return o; };
-const scGant=(m,k)=>`${[0,1,2,3].map(i=>`<rect x="${44+i*8}" y="${i===0||i===3?40:35}" width="7" height="27" rx="3.5" fill="${m}" stroke="${k}" stroke-width="1.3"/>`).join('')}<rect x="30" y="56" width="19" height="8" rx="4" fill="${m}" stroke="${k}" stroke-width="1.3" transform="rotate(-38 40 60)"/><rect x="43" y="54" width="33" height="25" rx="9" fill="${m}" stroke="${k}" stroke-width="1.3"/><rect x="46" y="77" width="27" height="8" rx="2" fill="${k}" stroke="${m}" stroke-width="1.5"/>`;
-const scNum=(m,k,n)=>`<text x="58" y="79" text-anchor="middle" font-family="Anton,'Barlow Condensed',Impact,sans-serif" font-size="50" font-style="italic" font-weight="900" fill="${m}" stroke="${k}" stroke-width="2" paint-order="stroke">${n}</text>${scBallon(m,k,82,40,8)}`;
-const SC_ICO={
-  ballon:(m,k)=>scBallon(m,k,60,60,22),
-  but:(m,k)=>`${[44,52,60,68,76].map(x=>`<line x1="${x}" y1="46" x2="${x}" y2="76" stroke="${m}" stroke-width="1.2" opacity=".55"/>`).join('')}${[54,62,70].map(y=>`<line x1="38" y1="${y}" x2="82" y2="${y}" stroke="${m}" stroke-width="1.2" opacity=".55"/>`).join('')}<path d="M36 78 V44 H84 V78" fill="none" stroke="${m}" stroke-width="5" stroke-linejoin="round"/>${scBallon(m,k,71,71,7)}`,
-  num2:(m,k)=>scNum(m,k,2), num4:(m,k)=>scNum(m,k,4), num5:(m,k)=>scNum(m,k,5),
-  chapeau:(m,k)=>`<rect x="45" y="34" width="30" height="32" rx="3" fill="${m}" stroke="${k}" stroke-width="1.4"/><rect x="45" y="56" width="30" height="6" fill="${k}" opacity=".75"/><ellipse cx="60" cy="68" rx="25" ry="6.5" fill="${m}" stroke="${k}" stroke-width="1.5"/>`,
-  cible:(m,k)=>`<circle cx="58" cy="62" r="23" fill="none" stroke="${m}" stroke-width="4.5"/><circle cx="58" cy="62" r="14" fill="none" stroke="${m}" stroke-width="3.5"/><circle cx="58" cy="62" r="5.5" fill="${m}"/><line x1="88" y1="32" x2="61" y2="59" stroke="${m}" stroke-width="3.5" stroke-linecap="round"/><polygon points="59,61 60,51 69,60" fill="${m}"/><polygon points="88,32 96,30 90,38 86,40 84,34" fill="${m}" stroke="${k}" stroke-width="1"/>`,
-  passe:(m,k)=>`<circle cx="36" cy="74" r="7" fill="${m}" stroke="${k}" stroke-width="1.3"/><circle cx="84" cy="50" r="7" fill="${m}" stroke="${k}" stroke-width="1.3"/><path d="M42 66 Q56 30 74 44" fill="none" stroke="${m}" stroke-width="3.5" stroke-dasharray="5 4" stroke-linecap="round"/><polygon points="77,47 67,46 74,38" fill="${m}"/>${scBallon(m,k,52,48,6)}`,
-  notes:(m,k)=>`<ellipse cx="47" cy="75" rx="8" ry="5.5" fill="${m}" stroke="${k}" stroke-width="1.2" transform="rotate(-20 47 75)"/><ellipse cx="75" cy="68" rx="8" ry="5.5" fill="${m}" stroke="${k}" stroke-width="1.2" transform="rotate(-20 75 68)"/><rect x="52.5" y="41" width="3.5" height="34" fill="${m}"/><rect x="80.5" y="34" width="3.5" height="34" fill="${m}"/><polygon points="52.5,41 84,34 84,42 52.5,49" fill="${m}"/>`,
-  gant:(m,k)=>scGant(m,k),
-  penalty:(m,k)=>`<g transform="translate(-6 4) translate(60 60) scale(.82) translate(-60 -60)">${scGant(m,k)}</g>${scBallon(m,k,82,40,9)}`,
-  lunettes:(m,k)=>`<line x1="28" y1="54" x2="92" y2="54" stroke="${m}" stroke-width="3" stroke-linecap="round"/><rect x="32" y="52" width="24" height="16" rx="6" fill="${k}" stroke="${m}" stroke-width="3.5"/><rect x="64" y="52" width="24" height="16" rx="6" fill="${k}" stroke="${m}" stroke-width="3.5"/><path d="M56 57 Q60 52 64 57" fill="none" stroke="${m}" stroke-width="3"/><line x1="37" y1="56" x2="45" y2="56" stroke="${m}" stroke-width="1.6" opacity=".8"/><line x1="69" y1="56" x2="77" y2="56" stroke="${m}" stroke-width="1.6" opacity=".8"/>`,
-  briques:(m,k)=>`<rect x="34" y="42" width="52" height="38" rx="2" fill="${m}" stroke="${k}" stroke-width="1.4"/>${[54.5,67].map(y=>`<line x1="34" y1="${y}" x2="86" y2="${y}" stroke="${k}" stroke-width="2"/>`).join('')}${[[51,42,54.5],[69,42,54.5],[42,54.5,67],[60,54.5,67],[78,54.5,67],[51,67,80],[69,67,80]].map(([x,a,b])=>`<line x1="${x}" y1="${a}" x2="${x}" y2="${b}" stroke="${k}" stroke-width="2"/>`).join('')}`,
-  muraille:(m,k)=>`<rect x="38" y="46" width="44" height="36" fill="${m}" stroke="${k}" stroke-width="1.4"/>${[38,50,62,74].map(x=>`<rect x="${x}" y="37" width="8" height="10" fill="${m}" stroke="${k}" stroke-width="1.4"/>`).join('')}<line x1="38" y1="58" x2="82" y2="58" stroke="${k}" stroke-width="1.3" opacity=".7"/><line x1="38" y1="70" x2="82" y2="70" stroke="${k}" stroke-width="1.3" opacity=".7"/><path d="M53 82 V71 A7 7 0 0 1 67 71 V82 Z" fill="${k}"/>`,
-  joker:(m,k)=>`<g transform="rotate(-12 60 60)"><rect x="41" y="34" width="38" height="52" rx="5" fill="${m}" stroke="${k}" stroke-width="1.6"/><text x="60" y="71" text-anchor="middle" font-family="Anton,'Barlow Condensed',Impact,sans-serif" font-size="30" fill="${k}">J</text><polygon points="${scPts(48,43,4.5,2,5)}" fill="${k}"/><polygon points="${scPts(72,77,4.5,2,5)}" fill="${k}"/></g>`,
-  couronne:(m,k)=>`<path d="M33 74 L30 44 L46 57 L60 36 L74 57 L90 44 L87 74 Z" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/><rect x="33" y="72" width="54" height="9" rx="2" fill="${m}" stroke="${k}" stroke-width="1.5"/>${[[30,44],[60,36],[90,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${m}" stroke="${k}" stroke-width="1.4"/>`).join('')}<circle cx="60" cy="76.5" r="3" fill="${k}"/><circle cx="46" cy="76.5" r="2.2" fill="${k}"/><circle cx="74" cy="76.5" r="2.2" fill="${k}"/>`,
-  etoile:(m,k)=>`<polygon points="${scPts(60,61,26,11,5)}" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/>`,
-  etoiles:(m,k)=>`<polygon points="${scPts(37,70,12,5,5)}" fill="${m}" stroke="${k}" stroke-width="1.2"/><polygon points="${scPts(83,70,12,5,5)}" fill="${m}" stroke="${k}" stroke-width="1.2"/><polygon points="${scPts(60,56,21,9,5)}" fill="${m}" stroke="${k}" stroke-width="1.5"/>`,
-  eclair:(m,k)=>`<polygon points="66,30 41,65 57,65 50,90 80,52 63,52 71,30" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/>`,
-  boum:(m,k)=>`<polygon points="${scPts(60,60,27,13,10,-Math.PI/2+.15)}" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/><polygon points="${scPts(60,60,13,6.5,8)}" fill="${k}" opacity=".7"/>`,
-  trophee:(m,k)=>`<path d="M45 42 H37 C36 55 42 60 48 60" fill="none" stroke="${m}" stroke-width="3.5"/><path d="M75 42 H83 C84 55 78 60 72 60" fill="none" stroke="${m}" stroke-width="3.5"/><path d="M44 36 H76 V50 C76 62 69 70 60 70 C51 70 44 62 44 50 Z" fill="${m}" stroke="${k}" stroke-width="1.5"/><rect x="56" y="69" width="8" height="9" fill="${m}"/><rect x="45" y="77" width="30" height="8" rx="2" fill="${m}" stroke="${k}" stroke-width="1.5"/><polygon points="${scPts(60,51,6,2.6,5)}" fill="${k}"/>`,
-  jetons:(m,k)=>[2,1,0].map(i=>{ const y=72-i*11; return `<rect x="38" y="${y}" width="44" height="7" fill="${m}" stroke="${k}" stroke-width="1.2"/>${[44,52,60,68,76].map(x=>`<rect x="${x-1.5}" y="${y+1}" width="3" height="5" fill="${k}" opacity=".6"/>`).join('')}<ellipse cx="60" cy="${y}" rx="22" ry="7" fill="${m}" stroke="${k}" stroke-width="1.2"/>`; }).join('')+`<ellipse cx="60" cy="50" rx="13" ry="3.8" fill="none" stroke="${k}" stroke-width="1.4" stroke-dasharray="3 2.5"/>`,
-  calendrier:(m,k)=>`<rect x="36" y="40" width="48" height="42" rx="5" fill="${m}" stroke="${k}" stroke-width="1.5"/><rect x="36" y="40" width="48" height="11" rx="5" fill="${k}" opacity=".55"/>${[46,70].map(x=>`<rect x="${x}" y="34" width="4.5" height="12" rx="2" fill="${m}" stroke="${k}" stroke-width="1.2"/>`).join('')}${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${42+c*10}" y="${56+r*8}" width="6" height="5" rx="1" fill="${k}" opacity="${r===2&&c===3?1:.45}"/>`).join('')).join('')}`,
-  stade:(m,k)=>`<ellipse cx="60" cy="61" rx="28" ry="19" fill="${m}" stroke="${k}" stroke-width="1.5"/><ellipse cx="60" cy="61" rx="20" ry="12" fill="${k}"/><rect x="47" y="54" width="26" height="14" rx="1.5" fill="${m}" opacity=".9"/><line x1="60" y1="54" x2="60" y2="68" stroke="${k}" stroke-width="1.2"/><circle cx="60" cy="61" r="3" fill="none" stroke="${k}" stroke-width="1.2"/>${[38,50,70,82].map(x=>`<line x1="${x}" y1="38" x2="${x}" y2="44" stroke="${m}" stroke-width="2.5" stroke-linecap="round"/>`).join('')}`,
-  flamme:(m,k)=>`<path d="M60 30 C71 44 83 52 79 70 C77 82 69 88 60 88 C50 88 41 82 41 70 C41 60 49 54 52 45 C56 53 58 58 62 60 C64 52 63 41 60 30 Z" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/><path d="M60 58 C66 66 70 70 68 77 C66 82 63 84 60 84 C56 84 52 81 52 76 C52 71 56 68 57 64 C58 67 59 68 61 69 C62 66 62 62 60 58 Z" fill="${k}" opacity=".6"/>`,
-  camera:(m,k)=>`<circle cx="45" cy="42" r="8.5" fill="${m}" stroke="${k}" stroke-width="1.4"/><circle cx="64" cy="42" r="8.5" fill="${m}" stroke="${k}" stroke-width="1.4"/><circle cx="45" cy="42" r="2.4" fill="${k}"/><circle cx="64" cy="42" r="2.4" fill="${k}"/><rect x="34" y="51" width="38" height="27" rx="4" fill="${m}" stroke="${k}" stroke-width="1.5"/><polygon points="72,58 88,50 88,79 72,71" fill="${m}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="42" cy="58" r="2.6" fill="${k}"/>`,
-  cadeau:(m,k)=>`<rect x="38" y="57" width="44" height="27" fill="${m}" stroke="${k}" stroke-width="1.5"/><rect x="35" y="48" width="50" height="10" rx="1.5" fill="${m}" stroke="${k}" stroke-width="1.5"/><rect x="56" y="48" width="8" height="36" fill="${k}" opacity=".6"/><ellipse cx="51" cy="43" rx="9" ry="5" fill="none" stroke="${m}" stroke-width="3.2" transform="rotate(-25 51 43)"/><ellipse cx="69" cy="43" rx="9" ry="5" fill="none" stroke="${m}" stroke-width="3.2" transform="rotate(25 69 43)"/>`};
-const SC_DESSIN={but1:['but'],double:['num2'],triple:['chapeau','×3'],quadruple:['num4'],manita:['num5'],buts10:['ballon','10'],buts25:['cible','25'],buts50:['ballon','50'],
-  pd1:['passe'],pdm2:['notes'],pd10:['passe','10'],arret1:['gant'],videur:['lunettes'],arrets10:['briques','10'],pensave:['penalty'],recup15:['muraille','15'],sniper:['cible'],joker:['joker'],
-  motm1:['couronne'],motm3:['couronne','×3'],eclat1:['etoile'],eclat3:['etoiles'],combo2:['eclair','×2'],combo3:['boum','×3'],legende:['trophee'],collec:['jetons','5'],
-  matchs5:['calendrier','5'],matchs10:['calendrier','10'],matchs25:['stade','25'],vict5:['trophee','5'],serie3:['flamme','3'],projo:['camera'],pere:['cadeau','×3']};
+const scE=(cx,cy,rx,ry,k,t)=>(cx+k*rx*Math.cos(t)).toFixed(1)+','+(cy+k*ry*Math.sin(t)).toFixed(1);
+function scJeton(t,cat,emo,val,lock){
+  const p=lock?'lock':t, M=SC_MAT[p], acc=SC_ACC[lock?'lock':cat], rx=48, ry=41, ep=8, cy=46, n=SC_MAT[t].n, DX=[0,2.2,-1.8,1.6], INS=[...Array(8)].map((_,i)=>(22.5+i*45)*Math.PI/180), W=16*Math.PI/180;
+  let o=`<ellipse cx="60" cy="${cy+ry+n*ep+3}" rx="46" ry="7" fill="url(#scsh)"/>`;
+  // pile : la tranche de chaque jeton, du bas vers le haut
+  for(let i=n-1;i>=0;i--){ const x=60+DX[i], y=cy+i*ep;
+    o+=`<path d="M${x-rx},${y} A${rx},${ry} 0 0 0 ${x+rx},${y} L${x+rx},${y+ep} A${rx},${ry} 0 0 1 ${x-rx},${y+ep} Z" fill="url(#scs-${p})" stroke="#000" stroke-opacity=".55" stroke-width="1"/>`;
+    // inserts sur la tranche : ils suivent la courbe du jeton
+    const bord=(b0,b1)=>{ const h=[0,1,2,3].map(j=>{ const u=b0+(b1-b0)*j/3; return [x+rx*Math.cos(u),y+ry*Math.sin(u)]; }); return h.map(q=>q[0].toFixed(1)+','+(q[1]+.3).toFixed(1)).concat(h.reverse().map(q=>q[0].toFixed(1)+','+(q[1]+ep-.5).toFixed(1))).join(' '); };
+    for(const a of INS){ if(Math.sin(a)<=.05) continue; o+=`<polygon points="${bord(a-W/2,a+W/2)}" fill="${M.ins}" opacity=".93"/><polygon points="${bord(a-.03,a+.03)}" fill="${acc}"/>`; } }
+  // face
+  const x=60, F=(k,a)=>scE(x,cy,rx,ry,k,a);
+  o+=`<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#scf-${p})" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/>`;
+  for(const a of INS){ const a0=a-W/2, a1=a+W/2, arc=k=>[0,1,2,3].map(j=>F(k,a0+(a1-a0)*j/3));
+    o+=`<polygon points="${arc(1).join(' ')} ${arc(.78).reverse().join(' ')}" fill="${M.ins}"/>`;
+    for(const f of [.33,.67]){ const b=a0+(a1-a0)*f; o+=`<line x1="${F(.8,b).split(',')[0]}" y1="${F(.8,b).split(',')[1]}" x2="${F(.98,b).split(',')[0]}" y2="${F(.98,b).split(',')[1]}" stroke="${acc}" stroke-width="1.7"/>`; } }
+  o+=`<ellipse cx="${x}" cy="${cy}" rx="${(rx*.77).toFixed(1)}" ry="${(ry*.77).toFixed(1)}" fill="${M.ring}" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/>`;
+  for(let i=0;i<28;i++){ const a=i*2*Math.PI/28; o+=`<circle cx="${F(.675,a).split(',')[0]}" cy="${F(.675,a).split(',')[1]}" r="1.25" fill="${i%2?M.ins:acc}" opacity="${i%2?.85:1}"/>`; }
+  o+=`<ellipse cx="${x}" cy="${cy}" rx="${(rx*.735).toFixed(1)}" ry="${(ry*.735).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".8"/>`;
+  o+=`<ellipse cx="${x}" cy="${cy}" rx="${(rx*.6).toFixed(1)}" ry="${(ry*.6).toFixed(1)}" fill="url(#scn-${p})" stroke="${M.bord}" stroke-width="2"/><ellipse cx="${x}" cy="${cy}" rx="${(rx*.53).toFixed(1)}" ry="${(ry*.53).toFixed(1)}" fill="none" stroke="${M.bord}" stroke-opacity=".55" stroke-width=".9" stroke-dasharray="2 2"/>`;
+  // emoji grave dans l'incrustation (legerement ecrase par la perspective)
+  o+=`<g transform="translate(${x} ${cy}) scale(1 .9)"><text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-size="31" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"${lock?' filter="url(#scgr)" opacity=".45"':' filter="url(#sce)"'}>${emo}</text></g>`;
+  if(val) o+=`<rect x="${x-14}" y="${(cy+ry*.5).toFixed(1)}" width="28" height="12" rx="6" fill="${acc}" stroke="${M.bord}" stroke-width="1.2"/><text x="${x}" y="${(cy+ry*.5+9).toFixed(1)}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="8.5" font-weight="900" fill="#fff">${val}</text>`;
+  // lumiere et reflet
+  o+=`<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#scl)"/><path d="M${F(.93,3.55)} A${rx*.93},${ry*.93} 0 0 1 ${F(.93,4.45)}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/>`;
+  return o; }
 function scChaines(){ let o='<g class="sc-ch">';
   for(const [x1,y1,x2,y2] of [[4,12,116,108],[116,12,4,108]]){ const L=Math.hypot(x2-x1,y2-y1), n=Math.round(L/12.5), ang=(Math.atan2(y2-y1,x2-x1)*180/Math.PI).toFixed(1);
     for(let i=0;i<=n;i++){ const x=(x1+(x2-x1)*i/n).toFixed(1), y=(y1+(y2-y1)*i/n).toFixed(1), tr=`transform="rotate(${ang} ${x} ${y})"`;
       o+=i%2?`<rect x="${(x-7.5).toFixed(1)}" y="${(y-2.2).toFixed(1)}" width="15" height="4.4" rx="2.2" fill="url(#sc-chain)" stroke="#0A0A0C" stroke-width=".9" ${tr}/>`
         :`<ellipse cx="${x}" cy="${y}" rx="8.5" ry="5" fill="none" stroke="#050506" stroke-opacity=".75" stroke-width="5.4" ${tr}/><ellipse cx="${x}" cy="${y}" rx="8.5" ry="5" fill="none" stroke="url(#sc-chain)" stroke-width="3.2" ${tr}/>`; } }
   return o+'<circle cx="60" cy="60" r="10" fill="none" stroke="#050506" stroke-opacity=".75" stroke-width="7"/><circle cx="60" cy="60" r="10" fill="none" stroke="url(#sc-chain)" stroke-width="4.6"/></g>'; }
-function embleme(s,lock){ scDefs(); const t=s.niv, pal=lock?'lock':t, cat=lock?'lock':scCat(s.id), m=`url(#scm-${pal})`, d=`url(#scc-${cat})`, k=SC_COEUR[cat][2],
-    ds=SC_DESSIN[s.id]||['etoile'], ic=SC_ICO[ds[0]]||SC_ICO.etoile, ru=ds[1], dy=(t==='argent'?-3:t==='legende'?-1:0)-(ru?6:0), iw=lock?'url(#sci-lock)':'url(#sci)';
+function embleme(s,lock){ scDefs(); const t=s.niv, cat=scCat(s.id), emo=s.i||((SUCCES.find(x=>x[0]===s.id)||[])[1])||'⭐';
   let o='';
-  if(!lock){ o+=`<circle cx="60" cy="60" r="72" fill="url(#sca-${t})"/>`; if(t==='or'||t==='legende') o+=scRayons(t); }
-  if(t==='or') o+=scLaurier(m);
-  if(t==='argent'||t==='legende') o+=scAiles(t==='legende'&&!lock?`url(#scr-${cat})`:m,t==='legende');
-  o+=(SC_FORME[t]||SC_FORME.bronze)(m,d);
-  o+=`<g transform="translate(1.8 ${dy+2.6})" opacity=".5">${ic(SC_O,SC_O)}</g><g transform="translate(0 ${dy})">${ic(iw,k)}</g>`;
-  o+=`<ellipse cx="60" cy="${t==='argent'?32:36}" rx="40" ry="20" fill="url(#scg)" opacity="${lock?.25:.55}" clip-path="url(#scq-${t})"/>`;
-  if(ru){ const f=lock?'url(#scm-lock)':`url(#scr-${cat})`, dk=lock?'#2A2A30':SC_COEUR[cat][2];
-    o+=`<polygon points="10,91 28,91 28,108 19,102 10,108" fill="${dk}" stroke="${SC_O}" stroke-width="2" stroke-linejoin="round"/><polygon points="110,91 92,91 92,108 101,102 110,108" fill="${dk}" stroke="${SC_O}" stroke-width="2" stroke-linejoin="round"/><rect x="20" y="85" width="80" height="18" rx="2.5" fill="${f}" stroke="${SC_O}" stroke-width="2.5"/><text x="60" y="99" text-anchor="middle" font-family="Anton,'Barlow Condensed',Impact,sans-serif" font-size="14" letter-spacing=".5" fill="#fff" stroke="${SC_O}" stroke-width="2.6" paint-order="stroke">${ru}</text>`; }
-  o+=t==='legende'?scCouronne(lock)+scGemmes(lock?m:d,lock):scEtoiles(SC_RANG[t],lock);
-  if(!lock&&(t==='or'||t==='legende')) o+=scEtincelles();
-  if(lock) o+=scChaines();
-  return `<svg viewBox="-14 -16 148 150" aria-hidden="true" focusable="false">${o}</svg>`; }
+  if(!lock&&(t==='or'||t==='legende')) o+=`<circle cx="60" cy="58" r="68" fill="url(#sca-${t})"/>`;
+  o+=scJeton(t,cat,emo,SC_VAL[s.id],lock);
+  if(!lock&&t==='legende') o+=scEtincelles();
+  if(lock) o+=`<g transform="translate(0 -2)">${scChaines()}</g>`;
+  return `<svg viewBox="-2 -4 124 128" aria-hidden="true" focusable="false">${o}</svg>`; }
 function tuileSucces(s,pid){
   const lock=!s.date, p=s.prog&&lock?`<span class="sc-prog"><i style="width:${Math.min(100,100*s.prog[0]/s.prog[1]).toFixed(0)}%"></i></span><small>${nf(Math.min(s.prog[0],s.prog[1]))} / ${nf(s.prog[1])}</small>`:'';
   return `<button type="button" class="sc2 ${s.niv}${lock?' lock':''}" data-a="scd" data-v="${esc((pid||'')+'|'+s.id)}" aria-label="${esc(s.t+(lock?' (verrouillé)':' (débloqué)')+' : '+s.d)}"><span class="sc2-e">${embleme(s,lock)}</span><b>${esc(s.t)}</b><span class="sc2-d">${esc(s.d)}</span>${lock?(p||'<small>Enchaîné</small>'):`<small>${fdate(s.date,{day:'numeric',month:'short',year:'numeric'})}</small>`}</button>`;
