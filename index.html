@@ -854,6 +854,21 @@ html.tz-on,html.tz-on body{overflow:hidden}
   .sc-sp{transform-box:fill-box;transform-origin:center;animation:scTw 2.6s ease-in-out infinite}}
 @keyframes scSpin{to{transform:rotate(360deg)}}@keyframes scTw{0%,100%{transform:scale(.25);opacity:.15}50%{transform:scale(1);opacity:1}}
 .sc2:not(.lock) .sc2-e::after,.sc-ped .sc2-e::after,.scd:not(.lock) .scd-e::after{inset:9% 15% 30% 15%;clip-path:ellipse(50% 50% at 50% 50%)!important}
+
+/* legende des colonnes */
+.tw-act{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:8px}.tw-act .tw-z{margin:0}
+.tw-i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.3px solid currentColor;font:italic 700 10px/1 Georgia,serif}
+.tw-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:4px 0 0}.tw-dl dt{font-weight:800;text-align:right;white-space:nowrap}.tw-dl dd{margin:0;opacity:.85}
+/* gyrophares (series les plus dures) : rouge puis bleu sur le haut de la carte */
+.gyro{position:relative;overflow:hidden}
+.gyro-l{position:absolute;left:0;right:0;top:0;height:34%;pointer-events:none;z-index:2;border-radius:inherit}
+.gyro-l::before,.gyro-l::after{content:"";position:absolute;inset:0;mix-blend-mode:screen;opacity:.12}
+.gyro-l::before{background:radial-gradient(60% 95% at 8% 0%,rgba(255,30,50,.95),rgba(255,30,50,0) 72%),linear-gradient(90deg,#FF2D46,rgba(255,45,70,0) 48%) top/100% 6px no-repeat}
+.gyro-l::after{background:radial-gradient(60% 95% at 92% 0%,rgba(40,110,255,.95),rgba(40,110,255,0) 72%),linear-gradient(270deg,#3C82FF,rgba(60,130,255,0) 48%) top/100% 6px no-repeat}
+@media (prefers-reduced-motion:no-preference){.gyro-l::before{animation:gyR 1.3s steps(1) infinite}.gyro-l::after{animation:gyB 1.3s steps(1) infinite}}
+@media (prefers-reduced-motion:reduce){.gyro-l::before,.gyro-l::after{opacity:.55}}
+@keyframes gyR{0%{opacity:1}9%{opacity:.12}18%{opacity:1}27%{opacity:.12}100%{opacity:.12}}
+@keyframes gyB{0%,49%{opacity:.12}50%{opacity:1}59%{opacity:.12}68%{opacity:1}77%{opacity:.12}100%{opacity:.12}}
 </style>
 </head>
 <body>
@@ -1179,9 +1194,15 @@ function render(fromData){
   twMarquer();
 }
 /* ----- Tableaux : un appui (ou « Plein écran ») l'ouvre en grand, colonnes resserrees, en-tete et 1re colonne fixes ; « Paysage » le tourne sur un telephone tenu droit ----- */
-function twMarquer(){ document.querySelectorAll('#app .tw').forEach((tw,k)=>{ tw.dataset.tw=k; if(tw.nextElementSibling&&tw.nextElementSibling.classList.contains('tw-z')) return;
-    const b=document.createElement('button'); b.type='button'; b.className='tw-z'; b.dataset.a='twzoom'; b.dataset.v=k; b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voir en grand';
-    const deb=tw.scrollWidth>tw.clientWidth+4; tw.classList.toggle('tw-deb',deb); b.hidden=!deb; tw.after(b); }); twMaj(); }
+const TWZ_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function twLeg(tw){ return [...tw.querySelectorAll('thead th[title]')].map(th=>[th.textContent.replace(/[▾▴]/g,'').trim(),th.title.trim()]).filter(([c,t])=>t&&c&&c!==t); }
+function twLegende(k){ const tw=document.querySelector(`#app .tw[data-tw="${k}"]`), L=tw?twLeg(tw):[]; if(!L.length) return;
+  popOuvrir(`<div class="pop-hd"><b>Colonnes · ${esc(twTitre(tw))}</b>${POPX}</div><dl class="tw-dl">${L.map(([c,t])=>`<dt>${esc(c)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>`,'Légende des colonnes'); }
+function twMarquer(){ document.querySelectorAll('#app .tw').forEach((tw,k)=>{ tw.dataset.tw=k; if(tw.nextElementSibling&&tw.nextElementSibling.classList.contains('tw-act')) return;
+    const deb=tw.scrollWidth>tw.clientWidth+4, leg=twLeg(tw).length; tw.classList.toggle('tw-deb',deb);
+    const d=document.createElement('div'); d.className='tw-act'; d.hidden=!deb&&!leg;
+    d.innerHTML=`${leg?`<button type="button" class="tw-z" data-a="twleg" data-v="${k}"><b class="tw-i">i</b>Colonnes</button>`:''}<button type="button" class="tw-z" data-a="twzoom" data-v="${k}"${deb?'':' hidden'}>${TWZ_SVG}Voir en grand</button>`;
+    tw.after(d); }); twMaj(); }
 function twTitre(tw){ const sec=tw&&tw.closest('section,.panel'), h=sec&&sec.querySelector('h2,h3'); return h?h.textContent.replace(/\bi$/,'').trim():'Tableau'; }
 function twContenu(tw,piv){ const t=tw.querySelector('table'); if(!t||!t.tHead||!t.tBodies[0]) return tw.innerHTML;
   const c=t.cloneNode(true), H=[...c.tHead.rows[0].cells], R=[...c.tBodies[0].rows].filter(r=>r.cells.length===H.length);
@@ -1195,20 +1216,20 @@ function twContenu(tw,piv){ const t=tw.querySelector('table'); if(!t||!t.tHead||
     cl.querySelectorAll('.tkb,.av,.badge,img,.gk-b,[title="Homme du match"]').forEach(x=>x.remove()); const nm=(cl.textContent||'').trim();
     return `<th class="piv-h">${vis?`<span class="piv-v">${vis.outerHTML}</span>`:''}${ex?`<span class="piv-x">${ex}</span>`:''}${lien?`<button class="link piv-nm" data-a="player" data-v="${esc(lien.dataset.v)}">${esc(nm)}</button>`:`<span class="piv-nm">${esc(nm)}</span>`}</th>`; }).join('');
   let h=`<table class="piv"><thead><tr><th class="piv-c">${esc(H2[0].textContent.trim())}</th>${tete}</tr></thead><tbody>`;
-  for(let j=1;j<H2.length;j++) h+=`<tr><th class="piv-l">${H2[j].innerHTML}</th>${R.map(r=>`<td${r.cells[j].className?` class="${esc(r.cells[j].className)}"`:''}>${r.cells[j].innerHTML}</td>`).join('')}</tr>`;
+  for(let j=1;j<H2.length;j++) h+=`<tr><th class="piv-l"${H2[j].title?` title="${esc(H2[j].title)}"`:''}>${H2[j].innerHTML}</th>${R.map(r=>`<td${r.cells[j].className?` class="${esc(r.cells[j].className)}"`:''}>${r.cells[j].innerHTML}</td>`).join('')}</tr>`;
   return h+'</tbody></table>'; }
 function twOuvrir(k){ const tw=document.querySelector(`#app .tw[data-tw="${k}"]`); if(!tw) return; let ov=document.getElementById('twz'), pref=null; try{ pref=localStorage.getItem('twpiv'); }catch(e){}
   const piv=pref==='1';   // par defaut : joueurs en lignes, stats en colonnes ; « Basculer » inverse
   if(!ov){ ov=document.createElement('div'); ov.id='twz'; ov.className='tz-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); document.body.appendChild(ov); document.documentElement.classList.add('tz-on'); }
   ov.classList.toggle('piv',piv); const t=twTitre(tw); ov.dataset.k=k; ov.dataset.t=t; ov.setAttribute('aria-label',t);
-  ov.innerHTML=`<div class="tz-in"><div class="tz-hd"><b>${esc(t)}</b><span class="tz-act"><button type="button" class="btn sm tz-piv" data-a="twpiv" aria-pressed="${piv}" title="Les joueurs en colonnes, les stats en lignes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 4h3a2 2 0 0 1 2 2v3M9 20H6a2 2 0 0 1-2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 7l2 2 2-2M6 17l-2-2-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Basculer</button><button type="button" class="btn sm ghost" data-a="twx" aria-label="Fermer">✕</button></span></div><div class="tw tz-sc">${twContenu(tw,piv)}</div><small class="tz-note">Version compacte : poids et colonnes vides retirés${piv?' · joueurs en colonnes':''}.</small></div>`;
+  ov.innerHTML=`<div class="tz-in"><div class="tz-hd"><b>${esc(t)}</b><span class="tz-act">${twLeg(tw).length?`<button type="button" class="btn sm" data-a="twleg" data-v="${k}" aria-label="Légende des colonnes"><b class="tw-i">i</b></button>`:''}<button type="button" class="btn sm tz-piv" data-a="twpiv" aria-pressed="${piv}" title="Les joueurs en colonnes, les stats en lignes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 4h3a2 2 0 0 1 2 2v3M9 20H6a2 2 0 0 1-2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 7l2 2 2-2M6 17l-2-2-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Basculer</button><button type="button" class="btn sm ghost" data-a="twx" aria-label="Fermer">✕</button></span></div><div class="tw tz-sc">${twContenu(tw,piv)}</div><small class="tz-note">Version compacte : poids et colonnes vides retirés${piv?' · joueurs en colonnes':''}.</small></div>`;
   const x=ov.querySelector('[data-a=twx]'); try{ x.focus({preventScroll:true}); }catch(e){} }
 function twMaj(){ const ov=document.getElementById('twz'); if(!ov) return; const tw=document.querySelector(`#app .tw[data-tw="${ov.dataset.k}"]`);
   if(!tw||twTitre(tw)!==ov.dataset.t){ twFermer(); return; } const sc=ov.querySelector('.tz-sc'), x=sc.scrollLeft, y=sc.scrollTop; sc.innerHTML=twContenu(tw,ov.classList.contains('piv')); sc.scrollLeft=x; sc.scrollTop=y; }
 function twFermer(){ const ov=document.getElementById('twz'); if(ov) ov.remove(); document.documentElement.classList.remove('tz-on'); }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a=twzoom],[data-a=twpiv],[data-a=twx]');
-  if(b){ const a=b.dataset.a; if(a==='twzoom') twOuvrir(b.dataset.v); else if(a==='twx') twFermer();
+  const b=e.target.closest('[data-a=twzoom],[data-a=twpiv],[data-a=twx],[data-a=twleg]');
+  if(b){ const a=b.dataset.a; if(a==='twzoom') twOuvrir(b.dataset.v); else if(a==='twx') twFermer(); else if(a==='twleg') twLegende(b.dataset.v);
     else { const ov=document.getElementById('twz'); if(ov){ const on=!ov.classList.contains('piv'); try{ localStorage.setItem('twpiv',on?'1':'0'); }catch(_){} twOuvrir(ov.dataset.k); } } return; }
   const z=e.target.closest('#twz [data-a]'); if(z&&!['sort','akapop','info'].includes(z.dataset.a)){ setTimeout(twFermer,0); return; }   // un nom ouvre sa fiche : on referme la vue en grand
   const tw=e.target.closest('#app .tw.tw-deb'); if(tw&&!e.target.closest('[data-a],button,a,input,select,label,summary,textarea')) twOuvrir(tw.dataset.tw);
@@ -1847,7 +1868,10 @@ function profilGta(pid){ const x=profilPts(pid); return x&&x.ok?etoilesPts(x.pts
 function profilsGta(){ return players(true).map(p=>({p,x:profilPts(p.id)})).filter(o=>o.x&&o.x.ok).map(o=>({pid:o.p.id,p:o.p,pts:o.x.pts,n:o.x.n,eclats:o.x.eclats,lvl:etoilesPts(o.x.pts)})).sort((a,b)=>b.pts-a.pts||b.eclats-a.eclats||b.n-a.n); }
 function profilsMatch(m){ return Object.keys(m.stats||{}).map(pid=>({pid,r:rec(m,pid)})).filter(o=>detaille(o.r)&&player(o.pid)).map(o=>{ const pts=ptsMatch(m,o.pid,o.r); return {pid:o.pid,p:player(o.pid),pts,lvl:etoilesPts(pts)}; }).sort((a,b)=>b.pts-a.pts); }
 function dernierAnalyse(pid){ return played().filter(m=>m.date>=seasonStart()&&(pid?detaille(rec(m,pid)):profilsMatch(m).length)).sort((a,b)=>b.date.localeCompare(a.date))[0]||null; }
-const PTS_AIDE='3 pts par but, 2 par passe décisive, 1 si homme du match, 0,5 par tir cadré, contre ou arrêt, 2 par penalty arrêté, −1 par penalty raté, plus ou moins 0,5 par ballon récupéré ou perdu, −0,25 par faute, −2 par csc ou exclusion. 0 étoile : 0 ou moins ; 1 : moins de 2 ; 2 : moins de 4 ; 3 : moins de 6 ; 4 : moins de 9 ; 5 : 9 et plus. Profil de saison : à partir de 3 matchs joués ; c’est la moyenne par match, ramenée vers la moyenne de l’équipe comme si on ajoutait 3 matchs moyens : briller sur 9 matchs compte plus que briller sur 2. Coup d’éclat : un match à 9 pts ou plus (5 étoiles). À la une : la performance exceptionnelle d’un des 2 derniers matchs analysés (9 pts ou plus), sinon le meilleur profil de la saison.';
+const SERIE_PTS=4, RECH=[[6,'Mort ou vif'],[5,'Ennemi public n°1'],[4,'L’homme à abattre'],[3,'Extrêmement recherché'],[2,'Activement recherché'],[0,'Recherché']];
+function serieJoueur(pid,jusqua){ const ms=played().filter(m=>rec(m,pid)&&(!jusqua||m.date<=jusqua)).sort((a,b)=>b.date.localeCompare(a.date)); let n=0; for(const m of ms){ if((ptsMatch(m,pid)||0)>=SERIE_PTS) n++; else break; } return n; }
+function rechNiveau(n){ return (RECH.find(([k])=>n>=k)||RECH[RECH.length-1])[1]; }
+const PTS_AIDE='3 pts par but, 2 par passe décisive, 1 si homme du match, 0,5 par tir cadré, contre ou arrêt, 2 par penalty arrêté, −1 par penalty raté, plus ou moins 0,5 par ballon récupéré ou perdu, −0,25 par faute, −2 par csc ou exclusion. 0 étoile : 0 ou moins ; 1 : moins de 2 ; 2 : moins de 4 ; 3 : moins de 6 ; 4 : moins de 9 ; 5 : 9 et plus. Profil de saison : à partir de 3 matchs joués ; c’est la moyenne par match, ramenée vers la moyenne de l’équipe comme si on ajoutait 3 matchs moyens : briller sur 9 matchs compte plus que briller sur 2. Coup d’éclat : un match à 9 pts ou plus (5 étoiles). À la une : la performance exceptionnelle d’un des 2 derniers matchs analysés (9 pts ou plus), sinon le meilleur profil de la saison. Avis de recherche (en haut de la carte) : nombre de matchs joués d’affilée à 4 pts ou plus (3 étoiles) : 2 = Activement recherché, 3 = Extrêmement recherché, 4 = L’homme à abattre (gyrophares), 5 = Ennemi public n°1, 6 et plus = Mort ou vif.';
 function auraPath(len,seed){
   let d=''; const N=20;
   for(let i=0;i<N*2;i++){ const a=Math.PI*2*i/(N*2)-Math.PI/2, u=(1-Math.sin(a))/2;
@@ -2287,7 +2311,7 @@ function gtaChip(pid){
   // fiche joueur (GTA) : la carte du profil affichee directement (saison des 3 matchs, sinon son meilleur match analyse) ; un appui l'ouvre en grand
   const x=profilPts(pid); if(!x) return '';
   let key='', cap='';
-  if(x.ok){ key='s:'+pid; enregistrerCarte(key,specSaison(pid)); cap=`Profil de saison · ${x.n} matchs${x.eclats?` · ${x.eclats} coup${x.eclats>1?'s':''} d’éclat`:''}`; }
+  if(x.ok){ key='s:'+pid; enregistrerCarte(key,specSaison(pid)); const sr=serieJoueur(pid); cap=`${sr>=2?`🚨 ${esc(rechNiveau(sr))} (${sr} matchs d’affilée) · `:''}Profil de saison · ${x.n} matchs${x.eclats?` · ${x.eclats} coup${x.eclats>1?'s':''} d’éclat`:''}`; }
   else if(x.best){ key='m:'+x.best.m.id+':'+pid; enregistrerCarte(key,specMatch(x.best.m,pid)); cap=`Meilleur match analysé, contre ${esc(x.best.m.opponent||'adversaire')}. Profil de saison à partir de ${SAISON_MIN} matchs (${x.n} joué${x.n>1?'s':''}).`; }
   if(!key) return `<div class="g-chip" style="--gc:var(--muted)"><span>Profil criminel</span><small class="g-note">Pas encore de profil : ${x.n} match${x.n>1?'s':''} joué${x.n>1?'s':''}, aucun analysé.</small></div>`;
   return `<div class="g-carte"><button class="g-cimg" data-a="carte" data-v="${esc(key)}" aria-label="Ouvrir la carte en grand"><img data-carte="${esc(key)}" alt="Carte du profil criminel"></button><div class="g-note-row"><small class="g-note">${cap}</small>${info('<b>Profil criminel</b><p>Chaque match rapporte des points : '+esc(PTS_AIDE)+'</p>','Explication du profil criminel')}</div></div>`;
@@ -2318,12 +2342,12 @@ function specMatch(m,pid){ const r=rec(m,pid); if(!detaille(r)) return null; con
   const ch=r.gk?[[r.saves||0,'arrêts'],[r.conceded||0,'encaissés'],[r.goals||0,(r.goals||0)>1?'buts':'but'],[(b>0?'+':'')+b,'bilan ballons']]
     :[[r.goals||0,(r.goals||0)>1?'buts':'but'],[r.assists||0,(r.assists||0)>1?'passes D.':'passe D.'],[r.shotsOn||0,'tirs cadrés'],[(b>0?'+':'')+b,'bilan ballons']];
   const L=akaMatch(m)[pid]||[], G=L.filter(a=>a.niv==='or'), A=(G.length?G:L.filter(a=>a.niv!=='taquin').slice(0,1)).map(a=>a.l);
-  return {k:'carte',nom:pname(player(pid)),lvl:etoilesPts(pts),pts,t1:'Profil du match',t2:`${cfg().clubName} ${m.scoreFor??'–'}–${m.scoreAgainst??'–'} ${m.opponent||'adversaire'} · ${fdLong(m.date)}`,ch,aka:{t:A,combo:L.combo||'',per:akaPerso(pid)||''}}; }
+  return {k:'carte',nom:pname(player(pid)),lvl:etoilesPts(pts),pts,t1:'Profil du match',t2:`${cfg().clubName} ${m.scoreFor??'–'}–${m.scoreAgainst??'–'} ${m.opponent||'adversaire'} · ${fdLong(m.date)}`,ch,aka:{t:A,combo:L.combo||'',per:akaPerso(pid)||''},serie:serieJoueur(pid,m.date)}; }
 function specSaison(pid){ const x=profilPts(pid); if(!x||!x.ok) return null; let g=0,a=0,b=0;
   for(const m of played()){ if(m.date<seasonStart()) continue; const r=rec(m,pid); if(!r) continue; g+=r.goals||0; a+=r.assists||0; if(detaille(r)) b+=bilanBallons(r); }
   const y=+seasonStart().slice(0,4);
   return {k:'carte',nom:pname(player(pid)),lvl:etoilesPts(x.pts),pts:x.pts,t1:'Profil de la saison',t2:`${cfg().clubName} · saison ${y}-${y+1} · ${x.n} match${x.n>1?'s':''}`,ch:[[g,g>1?'buts':'but'],[a,a>1?'passes D.':'passe D.'],[x.eclats,x.eclats>1?'coups d’éclat':'coup d’éclat'],[(b>0?'+':'')+b,'bilan ballons']],parMatch:1,
-    aka:(()=>{ const C=akaCol(pid,rowsSaison(pid)), G=C.filter(a=>a.niv==='or'), T=(G.length?G:C.filter(a=>a.niv!=='taquin')).slice(0,3); return {t:T.map(a=>a.l+(a.n>1?' ×'+a.n:'')),combo:'',per:akaPerso(pid)||''}; })()}; }
+    aka:(()=>{ const C=akaCol(pid,rowsSaison(pid)), G=C.filter(a=>a.niv==='or'), T=(G.length?G:C.filter(a=>a.niv!=='taquin')).slice(0,3); return {t:T.map(a=>a.l+(a.n>1?' ×'+a.n:'')),combo:'',per:akaPerso(pid)||''}; })(),serie:serieJoueur(pid)}; }
 function specRecap(L,titre,sous,t2){ return {k:'recap',titre,sous,t1:cfg().clubName,t2,rows:L.slice(0,10).map(o=>[pname(o.p),o.lvl,o.pts])}; }
 function enregistrerCarte(key,spec){ if(spec) CARTES[key]=spec; return spec; }
 async function dessinerCarte(spec){
@@ -2346,12 +2370,20 @@ async function dessinerCarte(spec){
   for(let i=0;i<8;i++){ g.globalAlpha=Math.max(0,.55-i*.06); g.fillStyle='#FF7A45'; g.fillRect(540-230+i*18,sunY+14+i*16,460-i*36,5); } g.globalAlpha=1;
   g.fillStyle='#07030B'; for(const [x,y,k] of [[-30,sunY-330,2.9],[760,sunY-400,3.4],[980,sunY-170,1.6]]){ g.save(); g.translate(x,y); g.scale(k,k); g.fill(palm); g.restore(); }
   gr=g.createLinearGradient(0,skyH-260,0,skyH); gr.addColorStop(0,'rgba(7,3,11,0)'); gr.addColorStop(1,'#07030B'); g.fillStyle=gr; g.fillRect(0,skyH-260,W,260);
+  if(!recap&&(spec.serie||0)>=4){ g.save(); g.globalCompositeOperation='screen'; for(const [x,c] of [[0,'255,40,60'],[W,'50,120,255']]){ const rg=g.createRadialGradient(x,0,0,x,0,560); rg.addColorStop(0,`rgba(${c},.75)`); rg.addColorStop(.5,`rgba(${c},.22)`); rg.addColorStop(1,`rgba(${c},0)`); g.fillStyle=rg; g.fillRect(0,0,W,560); }
+    const lb=g.createLinearGradient(0,0,W,0); lb.addColorStop(0,'rgba(255,40,60,1)'); lb.addColorStop(.48,'rgba(255,40,60,.15)'); lb.addColorStop(.52,'rgba(50,120,255,.15)'); lb.addColorStop(1,'rgba(50,120,255,1)'); g.fillStyle=lb; g.fillRect(0,0,W,9); g.restore(); }
   const lg=clubLogo(); let tx=56;
   if(lg&&lg.startsWith('data:')){ try{ const im=new Image(); im.src=lg; await im.decode(); g.drawImage(im,56,44,96,96); tx=174; }catch(e){} }
   g.fillStyle='#FFF3F8'; g.font=F(800,30); sp(spec.t1.toUpperCase(),tx,86,4.2); g.fillStyle='#F2D9E6'; g.font=F(500,26); g.textAlign='left'; g.fillText(spec.t2,tx,124,W-tx-56);
   const C=(GP[Math.max(1,spec.lvl||1)]||GP[1]).c;
   if(!recap){
-    g.save(); g.translate(56,236); g.rotate(-4*Math.PI/180); g.strokeStyle='#FFF'; g.lineWidth=3; rr(0,0,282,64,10); g.stroke(); g.fillStyle='#FFF'; g.font=F(800,30); sp('RECHERCHÉ',22,44,9); g.restore();
+    { // avis de recherche : grandit avec la serie de matchs a 4 pts ou plus ; gyrophares a partir de « L'homme a abattre »
+      const sn=spec.serie||0, rl=rechNiveau(sn).toUpperCase(), chaud=sn>=4, col=chaud?'#FF3B4E':sn>=3?'#FFC24B':sn>=2?'#FFE7A8':'#FFF';
+      let fs=30, ls=9; const lw=()=>{ g.font=F(800,fs); return [...rl].reduce((a,ch)=>a+g.measureText(ch).width+ls,0)-ls; }; while(lw()>560&&fs>19){ fs--; ls=Math.max(3,ls-.7); }
+      const bw=lw()+44; g.save(); g.translate(56,236); g.rotate(-4*Math.PI/180); if(chaud){ g.shadowColor='rgba(255,40,60,.9)'; g.shadowBlur=24; }
+      g.strokeStyle=col; g.lineWidth=chaud?4:3; rr(0,0,bw,64,10); g.stroke(); g.fillStyle=col; g.font=F(800,fs); sp(rl,22,32+fs*.4,ls); g.shadowBlur=0;
+      if(sn>=2){ g.fillStyle=col; g.font=F(700,19); sp(`SÉRIE EN COURS : ${sn} MATCHS`,4,94,3); }
+      g.restore(); }
     g.save(); g.translate(1024,226); g.rotate(6*Math.PI/180); const pt=nf(spec.pts,1); g.font=F(900,46,1); const wp=g.measureText(pt).width; g.font=F(800,24); const wl=g.measureText(spec.parMatch?'PTS/MATCH':'PTS').width; const bw=wp+wl+66;
     gr=g.createLinearGradient(-bw,0,0,0); gr.addColorStop(0,'#FF3D8B'); gr.addColorStop(.6,'#FF7A45'); gr.addColorStop(1,'#FFC24B'); g.shadowColor='rgba(255,61,139,.45)'; g.shadowBlur=30; g.fillStyle=gr; rr(-bw,0,bw,76,20); g.fill(); g.shadowBlur=0;
     g.fillStyle='#1A0610'; g.font=F(900,46,1); g.textAlign='left'; g.fillText(pt,-bw+26,56); g.font=F(800,24); g.fillText(spec.parMatch?'PTS/MATCH':'PTS',-bw+26+wp+8,56); g.restore();
@@ -2399,7 +2431,9 @@ async function dessinerCarte(spec){
   }
   return IMGC[id]=c.toDataURL('image/png');
 }
-async function remplirCartes(){ for(const im of document.querySelectorAll('img[data-carte]')){ const sp=CARTES[im.dataset.carte]; if(!sp) continue; const u=await dessinerCarte(sp); if(im.isConnected&&im.getAttribute('src')!==u) im.src=u; } }
+async function remplirCartes(){ for(const im of document.querySelectorAll('img[data-carte]')){ const sp=CARTES[im.dataset.carte]; if(!sp) continue;
+    const par=im.parentElement, gy=sp.k==='carte'&&(sp.serie||0)>=4; if(par){ par.classList.toggle('gyro',gy); if(gy&&!par.querySelector('.gyro-l')) par.insertAdjacentHTML('beforeend','<i class="gyro-l" aria-hidden="true"></i>'); }
+    const u=await dessinerCarte(sp); if(im.isConnected&&im.getAttribute('src')!==u) im.src=u; } }
 function ouvrirCarte(key){ const sp=CARTES[key]; if(!sp) return; S.carte=key; S.cartePage=0; afficherCarte(); }
 async function afficherCarte(){ const el=document.getElementById('carte'); if(!el) return; if(!S.carte){ el.innerHTML=''; return; }
   const sp=CARTES[S.carte];
@@ -2525,15 +2559,15 @@ function vStats(){
     {k:'min',l:'Min',t:'Minutes jouées',v:a=>a.min},
     on('goals')&&{k:'goals',l:'B',t:'Buts',v:a=>T(a,'goals')},
     on('assists')&&{k:'assists',l:'PD',t:'Passes décisives',v:a=>T(a,'assists')},
-    on('goals')&&on('assists')&&{k:'ga',l:'B+PD/m',t:'Buts et passes par match',v:a=>a.n?(T(a,'goals')+T(a,'assists'))/a.n:null,d:2},
-    on('rating')&&{k:'rating',l:'Note',t:'Note moyenne',v:a=>avg(a,'rating'),d:1},
-    on('km')&&anyKm&&{k:'km',l:'km/m',t:'Distance par match',v:a=>avg(a,'km'),d:1},
-    {k:'motm',l:'HdM',t:'Homme du match',v:a=>a.motm},
-    on('saves')&&on('conceded')&&anyGk&&{k:'sv',l:'% arr.',t:'Pourcentage d\u2019arrêts',v:a=>{const s=T(a,'saves'),c=T(a,'conceded');return a.gkN&&(s+c)?100*s/(s+c):null;},pc:1}
+    on('goals')&&on('assists')&&{k:'ga',l:'B+P',t:'Buts + passes décisives par match',v:a=>a.n?(T(a,'goals')+T(a,'assists'))/a.n:null,d:2},
+    on('rating')&&{k:'rating',l:'N',t:'Note moyenne',v:a=>avg(a,'rating'),d:1},
+    on('km')&&anyKm&&{k:'km',l:'Km',t:'Kilomètres par match',v:a=>avg(a,'km'),d:1},
+    {k:'motm',l:'HM',t:'Fois homme du match',v:a=>a.motm},
+    on('saves')&&on('conceded')&&anyGk&&{k:'sv',l:'%A',t:'Pourcentage d\u2019arrêts (gardien)',v:a=>{const s=T(a,'saves'),c=T(a,'conceded');return a.gkN&&(s+c)?100*s/(s+c):null;},pc:1}
   ].filter(Boolean);
   const sk=cols.find(c=>c.k===(S.sort&&S.sort.k))||cols.find(c=>c.k==='goals')||cols[0], dir=(S.sort&&S.sort.k===sk.k)?S.sort.dir:-1;
   const sorted=A.slice().sort((x,y)=>{ const a=sk.v(x.a), b=sk.v(y.a); return ((b??-1)-(a??-1))*(dir<0?1:-1)||pname(x.p).localeCompare(pname(y.p),'fr'); });
-  h+=`<section class="panel"><h3>Tous les joueurs</h3><p class="muted small" style="margin-top:-6px">Touche un titre pour trier, un nom pour voir son suivi.</p><div class="tw"><table class="st-table"><thead><tr><th>Joueur</th>${cols.map(c=>`<th title="${esc(c.t)}"><button class="sb" data-a="sort" data-v="${c.k}" aria-sort="${c.k===sk.k?(dir<0?'descending':'ascending'):'none'}">${esc(c.l)}${c.k===sk.k?(dir<0?' ▾':' ▴'):''}</button></th>`).join('')}</tr></thead><tbody>
+  h+=`<section class="panel"><h3>Tous les joueurs</h3><p class="muted small" style="margin-top:-6px">Touche un titre pour trier, un nom pour voir son suivi, « Colonnes » pour la légende.</p><div class="tw"><table class="st-table"><thead><tr><th>Joueur</th>${cols.map(c=>`<th title="${esc(c.t)}"><button class="sb" data-a="sort" data-v="${c.k}" aria-sort="${c.k===sk.k?(dir<0?'descending':'ascending'):'none'}">${esc(c.l)}${c.k===sk.k?(dir<0?' ▾':' ▴'):''}</button></th>`).join('')}</tr></thead><tbody>
     ${sorted.map(({p,a})=>`<tr><td><button class="link pl" data-a="player" data-v="${p.id}">${avatar(p.id,28)}<span>${esc(pname(p))}</span></button></td>${cols.map(c=>{const v=c.v(a);return `<td${c.k===sk.k?' class="on"':''}>${v==null?'—':(c.pc?nf(v,0)+' %':nf(v,c.d||0))}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div></section>`;
   const mine=(myProfile()||{}).playerId;
   const sel=ps.find(p=>p.id===S.playerId)?S.playerId:(ps.find(p=>p.id===mine)?mine:sorted[0].p.id);
