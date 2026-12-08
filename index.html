@@ -1927,7 +1927,7 @@ function arcsSvg(n){
 /* ----- Alias (aka) : apres chaque match, chaque joueur recoit au moins un alias. Titre (or) au meilleur d'une categorie,
    combo a partir de 2 titres ; version bronze pour ceux qui n'ont pas de titre ; alias taquins bien signales (pointilles, « taquin »). ----- */
 function akaMatch(m){
-  const R=Object.keys(m.stats||{}).map(pid=>({pid,r:rec(m,pid)})).filter(o=>o.r&&player(o.pid)), res={};
+  const R=Object.keys(m.stats||{}).map(pid=>({pid,r:rec(m,pid)})).filter(o=>o.r&&player(o.pid)).map(o=>(o.r=Object.assign({},o.r,{_pid:o.pid}),o)), res={};
   R.forEach(o=>res[o.pid]=[]);
   const top=(f,ok)=>{ const v=R.filter(o=>!ok||ok(o.r)).map(o=>({pid:o.pid,x:f(o.r)})).filter(z=>isNum(z.x)); if(!v.length) return []; const b=Math.max(...v.map(z=>z.x)); return v.filter(z=>z.x===b); };
   const low=(f,ok)=>top(r=>{ const x=f(r); return isNum(x)?-x:null; },ok).map(z=>({pid:z.pid,x:-z.x}));
@@ -1935,10 +1935,15 @@ function akaMatch(m){
   const pl=(n,s,p)=>n+' '+(n>1?(p||s+'s'):s), det=r=>detaille(r);
   top(r=>r.goals||0).forEach(z=>{ if(z.x>=2) add(z.pid,'fling','🔫',z.x>=4?'Le Flingueur légendaire':z.x===3?'Le Flingueur en série':'Le Flingueur',pl(z.x,'but'),'or'); });
   top(r=>r.shots>=3&&isNum(r.shotsOn)?r.shotsOn/r.shots:null).forEach(z=>{ if(z.x>=.5) add(z.pid,'sniper','🎯','Le Sniper',Math.round(z.x*100)+' % de tirs cadrés','or'); });
-  top(r=>det(r)?r.recoveries||0:null).forEach(z=>{ if(z.x>=5) add(z.pid,'muraille','🧱','La Muraille de Chine',pl(z.x,'ballon récupéré','ballons récupérés'),'or'); });
+  top(r=>det(r)?r.recoveries||0:null).forEach(z=>{ if(z.x>=20) add(z.pid,'muraille','🧱','La Muraille de Chine',pl(z.x,'ballon récupéré','ballons récupérés'),'or'); else if(z.x>=10) add(z.pid,'aimant','🧲','L’Aimant',pl(z.x,'ballon récupéré','ballons récupérés')+' : tous les ballons viennent à lui','or'); });
+  { const aim=new Set(R.filter(o=>res[o.pid].some(a=>a.k==='muraille'||a.k==='aimant')).map(o=>o.pid));     // le Vigile recompense un autre defenseur que l'Aimant
+    top(r=>det(r)&&!aim.has(r._pid)?(r.recoveries||0)+(r.blocks||0)-(r.losses||0):null).forEach(z=>{ if(z.x>=4) add(z.pid,'vigile','🔦','Le Vigile','bilan défensif +'+z.x+' (récupérés + contrés − perdus) : il te suit comme dans un magasin','or'); }); }
   const gk=R.filter(o=>o.r.gk&&(o.r.saves||0)+(o.r.conceded||0)>=4); let vid=false;
   gk.forEach(o=>{ const p=(o.r.saves||0)/((o.r.saves||0)+(o.r.conceded||0)); if(p>=.75){ vid=true; add(o.pid,'videur','🕶️','Le Videur',Math.round(p*100)+' % d’arrêts : il ne laisse rentrer personne','or'); } });
-  if(!vid) top(r=>r.gk?r.saves||0:null).forEach(z=>{ if(z.x>=3) add(z.pid,'mur','🧤','Le Mur',pl(z.x,'arrêt'),'or'); });
+  gk.forEach(o=>{ const c=o.r.conceded||0, p=(o.r.saves||0)/((o.r.saves||0)+c); if(c>=5&&p<.5) add(o.pid,'passoire','🫖','La Passoire',`${c} buts encaissés, ${Math.round(p*100)} % d’arrêts : ça passe de partout`,'taquin'); });
+  if(!vid) top(r=>r.gk&&!res[r._pid].some(a=>a.k==='passoire')?r.saves||0:null).forEach(z=>{ if(z.x>=3) add(z.pid,'mur','🧤','Le Mur',pl(z.x,'arrêt'),'or'); });
+  { const solo={}; for(const g of (Array.isArray(m.goals)?m.goals:[])) if(g&&g.nous&&g.pid&&res[g.pid]&&!g.passPid&&!String(g.pass||'').trim()) solo[g.pid]=(solo[g.pid]||0)+1;   // buts sans passe decisive
+    const b=Math.max(0,...Object.values(solo)); if(b>=2) for(const pid in solo) if(solo[pid]===b) add(pid,'soliste','🎸','Le Soliste',pl(b,'but')+' sans passe décisive : il se crée ses occasions tout seul','or'); }
   top(r=>r.assists||0).forEach(z=>{ if(z.x>=2) add(z.pid,'orch','🎼','Le Chef d’orchestre',pl(z.x,'passe décisive','passes décisives'),'or'); });
   top(r=>r.blocks||0).forEach(z=>{ if(z.x>=2) add(z.pid,'bull','🚜','Le Bulldozer',pl(z.x,'tir contré','tirs contrés'),'or'); });
   top(r=>r.dribbles||0).forEach(z=>{ if(z.x>=2) add(z.pid,'magie','🪄','Le Magicien',pl(z.x,'dribble'),'or'); });
@@ -1948,14 +1953,18 @@ function akaMatch(m){
   if(m.motm&&res[m.motm]) add(m.motm,'patron','👑','Le Patron','homme du match','or');
   top(r=>det(r)?r.losses||0:null).forEach(z=>{ if(z.x>=6) add(z.pid,'genereux','🎁','Le Généreux',pl(z.x,'ballon offert','ballons offerts')+' à l’adversaire','taquin'); });
   top(r=>r.fouls||0).forEach(z=>{ if(z.x>=2) add(z.pid,'bucheron','🪓','Le Bûcheron',pl(z.x,'faute'),'taquin'); });
+  top(r=>(r.shots||0)>=3&&isNum(r.shotsOn)&&r.shotsOn/r.shots<.5?r.shots-r.shotsOn:null).forEach(z=>{ if(z.x>=3) add(z.pid,'golfeur','⛳','Le Golfeur',pl(z.x,'tir non cadré','tirs non cadrés')+' : il vise le green','taquin'); });
   const rgRec=R.filter(o=>det(o.r)).map(o=>o.r.recoveries||0).sort((a,b)=>b-a);
   R.forEach(o=>{ if(res[o.pid].some(a=>a.niv==='or')) return; const r=o.r;
     if(r.goals>=1) add(o.pid,'gachette','🔫','La Gâchette',pl(r.goals,'but'),'bronze');
     else if(r.assists>=1) add(o.pid,'passeur','🤝','Le Passeur',pl(r.assists,'passe décisive','passes décisives'),'bronze');
+    else if(det(r)&&(r.recoveries||0)+(r.blocks||0)>=8&&(r.losses||0)<=(r.recoveries||0)+(r.blocks||0)) add(o.pid,'harceleur','🐝','Le Harceleur',((r.recoveries||0)+(r.blocks||0))+' ballons récupérés ou contrés : il ne te lâche pas','bronze');
     else if(det(r)&&(r.recoveries||0)>0&&(r.recoveries||0)>=(rgRec[2]??0)) add(o.pid,'rempart','🛡️','Le Rempart',pl(r.recoveries,'ballon récupéré','ballons récupérés'),'bronze');
     else if(r.gk&&(r.saves||0)>0) add(o.pid,'gants','🧤','Les Gants',pl(r.saves,'arrêt'),'bronze');
     else if((r.blocks||0)>=1) add(o.pid,'bouclier','🛡️','Le Bouclier',pl(r.blocks,'tir contré','tirs contrés'),'bronze');
     else add(o.pid,'soldat','🎖️','Le Soldat','toujours au rendez-vous','bronze'); });
+  for(const pid in res){ const D={}; for(const a of res[pid]){ const [f,rg]=AKA_FAM[a.k]||[a.k,0], b=D[f]; if(!b||rg>b.rg) D[f]={a,rg}; }   // une seule par famille (memes stats) : la meilleure
+    res[pid]=res[pid].filter(a=>D[(AKA_FAM[a.k]||[a.k])[0]].a===a); }
   for(const pid in res){ const L=res[pid], o=L.filter(a=>a.niv==='or').length; L.sort((a,b)=>({or:0,bronze:1,taquin:2}[a.niv])-({or:0,bronze:1,taquin:2}[b.niv])); L.combo=o>=4?'Légende du match':o>=2?'Combo ×'+o:''; L.nOr=o; }
   return res;
 }
@@ -2005,13 +2014,18 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#pop [data-a=compo]')) popFermer();
 },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('pop')){ e.stopImmediatePropagation(); popFermer(); } },true);
-const AKA_REGLES={fling:'Meilleur buteur du match, à partir de 2 buts (« en série » à 3, « légendaire » à 4 et plus).',sniper:'Meilleure précision de tir : au moins 3 tirs, dont la moitié cadrés.',muraille:'Le plus de ballons récupérés (au moins 5).',
+const AKA_FAM={fling:['buts',3],gachette:['buts',1],orch:['passes',3],passeur:['passes',1],videur:['gk',4],mur:['gk',3],gants:['gk',1],
+  muraille:['def',5],vigile:['def',4],aimant:['def',3],bull:['def',3],harceleur:['def',2],rempart:['def',1],bouclier:['def',1]};   // alias sur les memes stats : seul le meilleur s'affiche
+const AKA_REGLES={fling:'Meilleur buteur du match, à partir de 2 buts (« en série » à 3, « légendaire » à 4 et plus).',sniper:'Meilleure précision de tir : au moins 3 tirs, dont la moitié cadrés.',muraille:'Le plus de ballons récupérés, au moins 20 (de 10 à 19 : L’Aimant).',aimant:'Le plus de ballons récupérés ou interceptés (au moins 10) : tous les ballons viennent à lui.',
+  vigile:'Meilleur bilan défensif (récupérés + contrés − perdus, au moins +4) en dehors de L’Aimant : il te suit comme le vigile dans le magasin.',harceleur:'Au moins 8 ballons récupérés ou contrés, sans en perdre plus : il ne te lâche pas.',
+  soliste:'Le plus de buts sans passe décisive (au moins 2) : il se crée ses occasions tout seul.',passoire:'Chambrage : gardien qui encaisse au moins 5 buts avec moins de 50 % d’arrêts.',
+  golfeur:'Chambrage : le plus de tirs non cadrés (au moins 3, moins de la moitié cadrés)… il vise le green.',
   videur:'Gardien à 75 % d’arrêts ou plus (au moins 4 tirs cadrés) : il ne laisse rentrer personne.',mur:'Le gardien qui fait le plus d’arrêts (au moins 3) quand personne n’atteint 75 %.',orch:'Le plus de passes décisives (au moins 2).',
   bull:'Le plus de tirs contrés (au moins 2).',magie:'Le plus de dribbles réussis (au moins 2).',joker:'But ou passe décisive en 20 minutes de jeu ou moins.',metro:'Le moins de ballons perdus (15 minutes de jeu au moins).',
   infat:'Le plus de minutes jouées.',patron:'Homme du match.',genereux:'Chambrage : le plus de ballons perdus (au moins 6)… offerts à l’adversaire.',bucheron:'Chambrage : le plus de fautes (au moins 2).',
   gachette:'Au moins un but.',passeur:'Au moins une passe décisive.',rempart:'Parmi les 3 meilleurs récupérateurs du match.',gants:'Gardien : au moins un arrêt.',bouclier:'Au moins un tir contré.',soldat:'Présent, sans stat marquante : toujours au rendez-vous.'};
-const AKA_LISTE=[['fling','🔫','Le Flingueur','or'],['sniper','🎯','Le Sniper','or'],['muraille','🧱','La Muraille de Chine','or'],['videur','🕶️','Le Videur','or'],['mur','🧤','Le Mur','or'],['orch','🎼','Le Chef d’orchestre','or'],['bull','🚜','Le Bulldozer','or'],['magie','🪄','Le Magicien','or'],['joker','🃏','Le Joker','or'],['metro','⏱️','Le Métronome','or'],['infat','🔋','L’Infatigable','or'],['patron','👑','Le Patron','or'],
-  ['gachette','🔫','La Gâchette','bronze'],['passeur','🤝','Le Passeur','bronze'],['rempart','🛡️','Le Rempart','bronze'],['gants','🧤','Les Gants','bronze'],['bouclier','🛡️','Le Bouclier','bronze'],['soldat','🎖️','Le Soldat','bronze'],['genereux','🎁','Le Généreux','taquin'],['bucheron','🪓','Le Bûcheron','taquin']];
+const AKA_LISTE=[['fling','🔫','Le Flingueur','or'],['sniper','🎯','Le Sniper','or'],['muraille','🧱','La Muraille de Chine','or'],['aimant','🧲','L’Aimant','or'],['vigile','🔦','Le Vigile','or'],['videur','🕶️','Le Videur','or'],['mur','🧤','Le Mur','or'],['orch','🎼','Le Chef d’orchestre','or'],['bull','🚜','Le Bulldozer','or'],['magie','🪄','Le Magicien','or'],['soliste','🎸','Le Soliste','or'],['joker','🃏','Le Joker','or'],['metro','⏱️','Le Métronome','or'],['infat','🔋','L’Infatigable','or'],['patron','👑','Le Patron','or'],
+  ['gachette','🔫','La Gâchette','bronze'],['passeur','🤝','Le Passeur','bronze'],['harceleur','🐝','Le Harceleur','bronze'],['rempart','🛡️','Le Rempart','bronze'],['gants','🧤','Les Gants','bronze'],['bouclier','🛡️','Le Bouclier','bronze'],['soldat','🎖️','Le Soldat','bronze'],['genereux','🎁','Le Généreux','taquin'],['bucheron','🪓','Le Bûcheron','taquin'],['golfeur','⛳','Le Golfeur','taquin'],['passoire','🫖','La Passoire','taquin']];
 function akaInfo(){ return info(`<b>Les alias</b><p>Après chaque match, chaque joueur reçoit au moins un alias. Les titres <span class="aka or">dorés</span> vont au meilleur d’une catégorie ; 2 titres ou plus dans le même match font un combo (« Légende du match » à partir de 4). Sans titre, on reçoit un alias <span class="aka bronze">bronze</span>. Les alias <span class="aka taquin">en pointillés 😜</span> sont pour chambrer, ils ne comptent pas dans les combos. Dans la feuille de match, les alias sont des jetons empilés : touche-les pour le détail.</p><ul class="aka-leg">${AKA_LISTE.map(([k,i,l,n])=>`<li><span class="aka ${n}">${akaPk({i,niv:n})}${esc(l)}</span> ${esc(AKA_REGLES[k])}</li>`).join('')}</ul>`,'Explication des alias'); }
 const TERR_AIDE='Carte de chaleur : où le joueur a été vu sur le terrain pendant les matchs analysés en vidéo (notre but à gauche, on attaque vers la droite). Plus c’est jaune, plus il y a passé de temps. Elle ne compte que les minutes où le Studio l’a reconnu (« min suivies »).';
 
