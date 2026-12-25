@@ -1109,23 +1109,28 @@ function result(m){
   if(!isNum(m.scoreFor)||!isNum(m.scoreAgainst)) return null;
   return m.scoreFor>m.scoreAgainst?'V':m.scoreFor<m.scoreAgainst?'D':'N';
 }
-function rec(m,pid){
+const duree=m=>m.duration||cfg().matchLength, minTot=(m,r)=>isNum(r.min)?r.min:duree(m);
+// sait-on qui gardait ? non si aucun gardien n'est noté, ou si leurs minutes dépassent le match (trois gardiens notés 50 min chacun)
+function gardiensSurs(m){ const g=Object.values(m.stats||{}).filter(r=>r&&r.present&&r.gk); return g.length>0&&g.every(r=>isNum(r.gkMin))&&g.reduce((s,r)=>s+r.gkMin,0)<=duree(m)+g.length; }
+function rec(m,pid){   // ligne d'un joueur : min = temps total (calculs), champ = joueur de champ, gkMin = gardien ; null = on ne sait pas. A l'écran : toujours champ et gkMin, jamais le total
   const r=m.stats&&m.stats[pid]; if(!r||!r.present) return null;
-  const out=Object.assign({},r);
+  const out=Object.assign({},r), sur=gardiensSurs(m), but=r.gk&&sur;
+  out.sur=sur; if(r.gk&&!sur) out.gkMin=null;
+  out.champ=!isNum(r.min)?null:!but?r.min:isNum(r.champ)?r.champ:Math.max(r.min-r.gkMin,0);
   const g=(profileOf(pid)||{}).gps; const gm=g&&g[m.id];
   if(gm) for(const k of GPS_KEYS) if(!isNum(out[k])&&isNum(gm[k])) out[k]=gm[k];
   return out;
 }
 function agg(pid, ms){
-  const a={n:0,motm:0,min:0,V:0,N:0,D:0,tot:{},cnt:{},gkN:0,gkMin:0,cs:0,teamGoals:0,rows:[]};
+  const a={n:0,motm:0,champ:0,flou:0,V:0,N:0,D:0,tot:{},cnt:{},gkN:0,gkMin:0,gkCc:0,cs:0,teamGoals:0,rows:[]};
   const half=cfg().matchLength/2;
   for(const m of ms){
     const r=rec(m,pid); if(!r) continue;
-    a.n++; if(m.motm===pid) a.motm++; a.min+=isNum(r.min)?r.min:(m.duration||cfg().matchLength);
+    a.n++; if(m.motm===pid) a.motm++; a.champ+=isNum(r.champ)?r.champ:Math.max(duree(m)-(r.gkMin||0),0); if(!r.sur) a.flou+=minTot(m,r);   // flou : minutes (comptées dans champ) d'un match où l'on ne sait pas qui gardait
     const res=result(m); if(res) a[res]++;
     if(isNum(m.scoreFor)) a.teamGoals+=m.scoreFor;
     for(const d of KPIS){ const v=r[d.k]; if(isNum(v)){ a.tot[d.k]=(a.tot[d.k]||0)+v; a.cnt[d.k]=(a.cnt[d.k]||0)+1; } }
-    if(r.gk){ a.gkN++; const gm=isNum(r.gkMin)?r.gkMin:(m.duration||cfg().matchLength); a.gkMin+=gm; if((r.conceded||0)===0&&gm>=half) a.cs++; }
+    if(r.gk){ a.gkN++; if(isNum(r.gkMin)){ a.gkMin+=r.gkMin; a.gkCc+=r.conceded||0; if(!r.conceded&&r.gkMin>=half) a.cs++; } }
     a.rows.push({m,r});
   }
   return a;
@@ -1138,7 +1143,7 @@ function ratiosFor(a){
   if(!a.n) return out;
   const add=(need,l,v,h)=>{ if(need.every(on)) out.push({l,v,h}); };
   add(['goals'],'Buts par match',nf(T(a,'goals')/a.n,2),'Total des buts divisé par le nombre de matchs joués.');
-  add(['goals'],`Buts par ${Lm} min`,a.min?nf(T(a,'goals')/a.min*Lm,2):'—',`Ramené au temps réellement joué : utile avec les rotations du foot 5.`);
+  add(['goals'],`Buts par ${Lm} min`,a.champ?nf(T(a,'goals')/a.champ*Lm,2):'—',a.gkMin?'Ramené au temps joué hors des buts.':'Ramené au temps réellement joué : utile avec les rotations du foot 5.');
   add(['goals','assists'],'Buts + passes D par match',nf((T(a,'goals')+T(a,'assists'))/a.n,2),'Participation directe aux buts.');
   add(['goals','assists'],'Implication offensive',pct(T(a,'goals')+T(a,'assists'),a.teamGoals),"Part des buts de l'équipe où il marque ou fait la passe, sur ses matchs.");
   add(['goals','shots'],'Efficacité devant le but',pct(T(a,'goals'),T(a,'shots')),'Buts divisés par tirs.');
@@ -1148,7 +1153,7 @@ function ratiosFor(a){
   add(['fouls'],'Fautes par match',nf(T(a,'fouls')/a.n,1),'En foot 5, le cumul de fautes d\u2019équipe coûte cher.');
   add(['rating'],'Note moyenne',avg(a,'rating')!=null?nf(avg(a,'rating'),1)+' / 10':'—',`Sur ${a.cnt.rating||0} match(s) noté(s).`);
   add(['km'],'Distance par match',avg(a,'km')!=null?nf(avg(a,'km'),2)+' km':'—',`Sur ${a.cnt.km||0} match(s) avec données montre.`);
-  add(['km'],'Distance par 10 min',(()=>{let km=0,min=0;for(const {m,r} of a.rows){if(isNum(r.km)){km+=r.km;min+=isNum(r.min)?r.min:(m.duration||Lm);}}return min?nf(km/min*10,2)+' km':'—';})(),"L'intensité de course, indépendante du temps de jeu.");
+  add(['km'],'Distance par 10 min',(()=>{let km=0,min=0;for(const {m,r} of a.rows){if(isNum(r.km)){km+=r.km;min+=minTot(m,r);}}return min?nf(km/min*10,2)+' km':'—';})(),"L'intensité de course, indépendante du temps de jeu.");
   out.push({l:'Taux de victoire',v:pct(a.V,a.V+a.N+a.D),h:`${a.V} V · ${a.N} N · ${a.D} D quand il joue.`});
   return out;
 }
@@ -1157,7 +1162,7 @@ function gkRatios(a){
   if(!a.gkN) return out;
   const sv=T(a,'saves'), cc=T(a,'conceded');
   if(on('saves')&&on('conceded')) out.push({l:'Pourcentage d\u2019arrêts',v:pct(sv,sv+cc),h:'Arrêts divisés par tirs cadrés subis (arrêts + buts encaissés).'});
-  if(on('conceded')) out.push({l:`Buts encaissés par ${Lm} min`,v:a.gkMin?nf(cc/a.gkMin*Lm,2):'—',h:'Calculé sur le temps passé dans les buts uniquement.'});
+  if(on('conceded')) out.push({l:`Buts encaissés par ${Lm} min`,v:a.gkMin>=Lm/2?nf(a.gkCc/a.gkMin*Lm,2):a.gkMin?`${a.gkCc} en ${nf(a.gkMin)} min`:'—',h:a.gkMin>=Lm/2?`${a.gkCc} encaissé(s) en ${nf(a.gkMin)} min dans les buts.`:'Pas encore une mi-temps dans les buts : trop peu pour un ratio.'});
   out.push({l:'Clean sheets',v:`${a.cs} / ${a.gkN}`,h:'Matchs sans encaisser en ayant gardé au moins la moitié du match.'});
   if(on('throwsOk')&&on('throwsTot')) out.push({l:'Relances réussies',v:pct(T(a,'throwsOk'),T(a,'throwsTot')),h:'Le gardien est le premier relanceur en foot 5.'});
   if(on('oneVsOne')) out.push({l:'Duels 1 contre 1 gagnés',v:nf(T(a,'oneVsOne')),h:''});
@@ -1342,8 +1347,8 @@ function vFichesMatch(m){   // les joueurs du match en verre par-dessus le table
   const J=Object.keys(m.stats||{}).map(pid=>({pid,r:rec(m,pid)})).filter(x=>x.r&&player(x.pid)).sort((a,b)=>pname(player(a.pid)).localeCompare(pname(player(b.pid)),'fr'));
   if(!J.length) return '';
   return `<div class="mjou" role="dialog" aria-label="Fiches des joueurs du match"><div class="mh"><span>Fiches joueurs</span><button type="button" data-a="mjou" aria-label="Fermer">Fermer</button></div>
-    <div class="mg">${J.map(({pid,r})=>{ const sub=[(r.goals?r.goals+' but'+(r.goals>1?'s':''):''),(r.assists?r.assists+' PD':'')].filter(Boolean).join(' · ')||(isNum(r.min)?r.min+' min':'');
-      return `<button type="button" data-a="player" data-v="${pid}">${avatar(pid,30)}<b>${esc(shortName(player(pid)))}</b><small>${esc(sub)}${r.gk?' · G':''}</small></button>`; }).join('')}</div></div>`;
+    <div class="mg">${J.map(({pid,r})=>{ const sub=[(r.goals?r.goals+' but'+(r.goals>1?'s':''):''),(r.assists?r.assists+' PD':'')].filter(Boolean).join(' · ')||(r.champ?r.champ+' min':''), g=r.gk?'G'+(isNum(r.gkMin)?' '+r.gkMin+' min':''):'';
+      return `<button type="button" data-a="player" data-v="${pid}">${avatar(pid,30)}<b>${esc(shortName(player(pid)))}</b><small>${esc([sub,g].filter(Boolean).join(' · '))}</small></button>`; }).join('')}</div></div>`;
 }
 function vBoard(m,avecStats){
   const c=cfg(), res=result(m), L=avecStats?statsMatch(m):[], st=L.length?vStatsMatch(m,L):'', fj=st?vFichesMatch(m):'';
@@ -1447,12 +1452,12 @@ function vMatch(){
   let h=`<div class="stack"><div class="spread"><div class="row" style="gap:4px"><button class="btn ghost" data-a="back">‹ Matchs</button>${yid?`<a class="btn sm" href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">▶ Vidéo 360°</a>`:aVid?'<button class="btn sm" data-a="tovideo">▶ Buts</button>':''}</div>
     ${S.canEdit?`<div class="row"><button class="btn sm" data-a="editmatch" data-v="${m.id}">Modifier</button><button class="btn sm danger" data-a="delmatch" data-v="${m.id}">Supprimer</button></div>`:''}</div>`;
   h+=vBoard(m,true);
-  const AKM=akaMatch(m), iKm=cols.findIndex(d=>d.k==='km'), exMin=extremes(rows.map(x=>x.r.min),false), ex=Object.fromEntries(cols.map(d=>[d.k,STAT_SANS.has(d.k)?null:extremes(rows.map(x=>x.r[d.k]),STAT_BAS.has(d.k))]));
+  const AKM=akaMatch(m), iKm=cols.findIndex(d=>d.k==='km'), exMin=extremes(rows.map(x=>x.r.champ),false), ex=Object.fromEntries(cols.map(d=>[d.k,STAT_SANS.has(d.k)?null:extremes(rows.map(x=>x.r[d.k]),STAT_BAS.has(d.k))]));
   const gpc=r=>{ const t=(r.saves||0)+(r.conceded||0); return t>0?(r.saves||0)/t:null; };
   const gex=Object.fromEntries(gcols.map(d=>[d.k,STAT_SANS.has(d.k)?null:extremes(gks.map(x=>x.r[d.k]),STAT_BAS.has(d.k))])), gexMin=extremes(gks.map(x=>x.r.gkMin),false), gexPc=extremes(gks.map(x=>gpc(x.r)),false);
   const aHl=e=>e&&(e.best!==null||e.worst!==null), leg='<p class="muted small hl-leg"><span class="hl top">vert</span> le meilleur de la colonne · <span class="hl flop">rouge</span> le moins bon (pertes, fautes, buts encaissés…)</p>';
-  h+=`<section class="panel"><h3>Feuille de match ${akaInfo()}</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Joueur</th><th>Min</th>${cols.map((d,i)=>`<th title="${esc(d.l)}">${esc(d.s)}</th>${i===iKm?'<th>Poids</th>':''}`).join('')}${iKm<0?'<th>Poids</th>':''}</tr></thead><tbody>
-    ${rows.map(({pid,r})=>{const w=weightAt(pid,m.date);return `<tr><td><span class="nmc">${akaSousNom(AKM,pid,m.id)}<button class="link" data-a="player" data-v="${pid}">${esc(pname(player(pid)))}</button>${r.gk?'<span class="gk-b" title="Gardien">G</span>':''}${m.motm===pid?'<span title="Homme du match">★</span>':''}</span></td>${cellHl(r.min,exMin,nf(r.min))}${cols.map((d,i)=>cellHl(r[d.k],ex[d.k],nf(r[d.k],d.dec||d.rating?1:0))+(i===iKm?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:'')).join('')}${iKm<0?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:''}</tr>`;}).join('')}</tbody></table></div>${aHl(exMin)||Object.values(ex).some(aHl)?leg:''}`:'<p class="muted">Aucun joueur saisi sur ce match.</p>'}</section>`;
+  h+=`<section class="panel"><h3>Feuille de match ${akaInfo()}</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Joueur</th>${gardiensSurs(m)?'<th title="Minutes joueur de champ (le temps gardien est dans le tableau Gardiens)">Min <br>champ</th>':'<th>Min</th>'}${cols.map((d,i)=>`<th title="${esc(d.l)}">${esc(d.s)}</th>${i===iKm?'<th>Poids</th>':''}`).join('')}${iKm<0?'<th>Poids</th>':''}</tr></thead><tbody>
+    ${rows.map(({pid,r})=>{const w=weightAt(pid,m.date);return `<tr><td><span class="nmc">${akaSousNom(AKM,pid,m.id)}<button class="link" data-a="player" data-v="${pid}">${esc(pname(player(pid)))}</button>${r.gk?'<span class="gk-b" title="Gardien">G</span>':''}${m.motm===pid?'<span title="Homme du match">★</span>':''}</span></td>${cellHl(r.champ,exMin,nf(r.champ))}${cols.map((d,i)=>cellHl(r[d.k],ex[d.k],nf(r[d.k],d.dec||d.rating?1:0))+(i===iKm?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:'')).join('')}${iKm<0?`<td>${w?nf(w.kg,1)+' kg':'—'}</td>`:''}</tr>`;}).join('')}</tbody></table></div>${aHl(exMin)||Object.values(ex).some(aHl)?leg:''}`:'<p class="muted">Aucun joueur saisi sur ce match.</p>'}</section>`;
   if(gks.length&&gcols.length) h+=`<section class="panel"><h3>Gardiens</h3><div class="tw"><table><thead><tr><th>Gardien</th><th>Min dans les buts</th>${gcols.map(d=>`<th>${esc(d.s)}</th>`).join('')}<th>% arrêts</th></tr></thead><tbody>
     ${gks.map(({pid,r})=>`<tr><td>${esc(pname(player(pid)))}</td>${cellHl(r.gkMin,gexMin,nf(r.gkMin))}${gcols.map(d=>cellHl(r[d.k],gex[d.k],nf(r[d.k]))).join('')}${cellHl(gpc(r),gexPc,pct(r.saves||0,(r.saves||0)+(r.conceded||0)))}</tr>`).join('')}</tbody></table></div>${aHl(gexMin)||aHl(gexPc)||Object.values(gex).some(aHl)?leg:''}</section>`;
   const kms=rows.filter(x=>isNum(x.r.km)).sort((x,y)=>y.r.km-x.r.km);
@@ -1548,7 +1553,7 @@ async function importAnalyse(files){
     const nom=impTxt(j&&j.nom,40); if(!nom) continue;
     const r={present:true,min:impNum(j.min,200)??dur};
     for(const k of ['goals','assists','shots','shotsOn','recoveries','losses','dribbles','blocks','fouls','penMissed','ownGoals']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; }
-    if(j.gk===true){ r.gk=true; r.gkMin=impNum(j.gkMin,200)??r.min; for(const k of ['saves','conceded','penSaved']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; } }
+    if(j.gk===true){ r.gk=true; r.gkMin=impNum(j.gkMin,200)??r.min; const ch=impNum(j.champ,200); if(ch!=null) r.champ=ch; for(const k of ['saves','conceded','penSaved']){ const v=impNum(j[k],99); if(v!=null) r[k]=v; } }
     { const hz=impHeat(j.heat); if(hz) r.heat=hz; }
     const p=findByName(nom); if(p&&!stats[p.id]) stats[p.id]=r; else unknown.push({nom,r});
   }
@@ -1662,9 +1667,9 @@ function vEditor(){
       <span class="nm">${esc(pname(p))}</span>
       <button class="tog" data-a="edpres" data-v="${p.id}" aria-pressed="${!!r.present}"><i></i>Présent</button></div>`;
     if(r.present){
-      h+=`<div class="mini"><label class="f">Minutes jouées<input inputmode="numeric" data-ef="p:${p.id}:min" value="${esc(r.min??'')}"></label>
+      h+=`<div class="mini"><label class="f">${r.gk?'Minutes en tout':'Minutes jouées'}<input inputmode="numeric" data-ef="p:${p.id}:min" value="${esc(r.min??'')}"></label>
         <div style="display:flex;align-items:flex-end"><button class="tog" data-a="edgk" data-v="${p.id}" aria-pressed="${!!r.gk}"><i></i>Gardien</button></div>
-        ${r.gk?`<label class="f">Min dans les buts<input inputmode="numeric" data-ef="p:${p.id}:gkMin" value="${esc(r.gkMin??'')}"></label>`:''}</div>`;
+        ${r.gk?`<label class="f">Dont dans les buts<input inputmode="numeric" data-ef="p:${p.id}:gkMin" value="${esc(r.gkMin??'')}"></label>`:''}</div>`;
       if(fieldK.length) h+=`<div class="steps">${fieldK.map(x=>stepper(p.id,x.k,x.l,r[x.k],x.rating)).join('')}</div>`;
       if(r.gk&&gkK.length) h+=`<p class="sub">Gardien de but</p><div class="steps">${gkK.map(x=>stepper(p.id,x.k,x.l,r[x.k])).join('')}</div>`;
       if(phK.length) h+=`<p class="sub">Données montre</p><div class="mini">${phK.map(x=>`<label class="f">${esc(x.s)}<input inputmode="decimal" data-ef="p:${p.id}:${x.k}" value="${esc(r[x.k]??'')}"></label>`).join('')}
@@ -1683,6 +1688,8 @@ function checks(){
   const msgs=[];
   if(on('goals')&&pres.length&&g!==d.scoreFor) msgs.push(`<span class="warn">${g} but(s) attribué(s) pour ${d.scoreFor} marqué(s)</span>`);
   if(on('conceded')&&pres.some(r=>r.gk)&&conc!==d.scoreAgainst) msgs.push(`<span class="warn">${conc} but(s) encaissé(s) par les gardiens pour ${d.scoreAgainst}</span>`);
+  { const G=pres.filter(r=>r.gk), t=G.reduce((s,r)=>s+(isNum(r.gkMin)?r.gkMin:0),0), du=parseNum(d.duration)||cfg().matchLength;
+    if(G.length&&Math.abs(t-du)>G.length) msgs.push(`<span class="warn">${nf(t)} min dans les buts au total pour un match de ${nf(du)} min</span>`); }
   if(on('shotsOn')&&on('shots')&&pres.some(r=>(r.shotsOn||0)>(r.shots||0))) msgs.push(`<span class="warn">Plus de tirs cadrés que de tirs pour un joueur</span>`);
   if(!msgs.length) msgs.push(`<span class="okk">${pres.length} présent(s), feuille cohérente</span>`);
   return `<div id="chkmsg" style="flex:1;display:flex;flex-direction:column;gap:2px">${msgs.join('')}</div><button class="btn primary" data-a="edsave">Enregistrer le match</button>`;
@@ -1702,7 +1709,7 @@ async function saveMatch(){
   const stats={};
   for(const [pid,r] of Object.entries(d.stats)) if(r.present){
     const o={present:true,min:isNum(r.min)?r.min:(parseNum(d.duration)||cfg().matchLength)};
-    if(r.gk){ o.gk=true; o.gkMin=isNum(r.gkMin)?r.gkMin:o.min; }
+    if(r.gk){ o.gk=true; o.gkMin=isNum(r.gkMin)?r.gkMin:o.min; if(isNum(r.champ)) o.champ=r.champ; }
     for(const x of KPIS) if(isNum(r[x.k])) o[x.k]=r[x.k];
     { const hz=impHeat(r.heat); if(hz) o.heat=hz; }
     stats[pid]=o;
@@ -1949,8 +1956,8 @@ function akaMatch(m){
   top(r=>r.blocks||0).forEach(z=>{ if(z.x>=2) add(z.pid,'bull','🚜','Le Bulldozer',pl(z.x,'tir contré','tirs contrés'),'or'); });
   top(r=>r.dribbles||0).forEach(z=>{ if(z.x>=2) add(z.pid,'magie','🪄','Le Magicien',pl(z.x,'dribble'),'or'); });
   R.forEach(o=>{ const d=(o.r.goals||0)+(o.r.assists||0); if(d>=1&&isNum(o.r.min)&&o.r.min<=20) add(o.pid,'joker','🃏','Le Joker',`décisif en ${o.r.min} min de jeu`,'or'); });
-  low(r=>det(r)&&(r.min||0)>=15?r.losses||0:null).forEach(z=>add(z.pid,'metro','⏱️','Le Métronome',z.x?pl(z.x,'ballon perdu','ballons perdus')+' seulement':'aucun ballon perdu','or'));
-  { const t=top(r=>r.min); if(t.length&&t.length<=2&&R.some(o=>isNum(o.r.min)&&o.r.min<t[0].x)) t.forEach(z=>add(z.pid,'infat','🔋','L’Infatigable',z.x+' min de jeu','or')); }
+  low(r=>det(r)&&(r.champ||0)>=15?r.losses||0:null).forEach(z=>add(z.pid,'metro','⏱️','Le Métronome',z.x?pl(z.x,'ballon perdu','ballons perdus')+' seulement':'aucun ballon perdu','or'));
+  { const t=top(r=>r.champ); if(t.length&&t.length<=2&&R.some(o=>isNum(o.r.champ)&&o.r.champ<t[0].x)) t.forEach(z=>add(z.pid,'infat','🔋','L’Infatigable',z.x+' min joueur de champ','or')); }
   if(m.motm&&res[m.motm]) add(m.motm,'patron','👑','Le Patron','homme du match','or');
   top(r=>det(r)?r.losses||0:null).forEach(z=>{ if(z.x>=6) add(z.pid,'genereux','🎁','Le Généreux',pl(z.x,'ballon offert','ballons offerts')+' à l’adversaire','taquin'); });
   top(r=>r.fouls||0).forEach(z=>{ if(z.x>=2) add(z.pid,'bucheron','🪓','Le Bûcheron',pl(z.x,'faute'),'taquin'); });
@@ -2025,8 +2032,8 @@ const AKA_REGLES={fling:'Meilleur buteur du match, à partir de 2 buts (« en s�
   soliste:'Le plus de buts sans passe décisive (au moins 2) : il se crée ses occasions tout seul.',passoire:'Chambrage : gardien qui encaisse au moins 5 buts avec moins de 50 % d’arrêts.',
   golfeur:'Chambrage : le plus de tirs non cadrés (au moins 3, moins de la moitié cadrés)… il vise le green.',
   videur:'Gardien à 75 % d’arrêts ou plus (au moins 4 tirs cadrés) : il ne laisse rentrer personne.',mur:'Le gardien qui fait le plus d’arrêts (au moins 3) quand personne n’atteint 75 %.',orch:'Le plus de passes décisives (au moins 2).',
-  bull:'Le plus de tirs contrés (au moins 2).',magie:'Le plus de dribbles réussis (au moins 2).',joker:'But ou passe décisive en 20 minutes de jeu ou moins.',metro:'Le moins de ballons perdus (15 minutes de jeu au moins).',
-  infat:'Le plus de minutes jouées.',patron:'Homme du match.',genereux:'Chambrage : le plus de ballons perdus (au moins 6)… offerts à l’adversaire.',bucheron:'Chambrage : le plus de fautes (au moins 2).',
+  bull:'Le plus de tirs contrés (au moins 2).',magie:'Le plus de dribbles réussis (au moins 2).',joker:'But ou passe décisive en 20 minutes de jeu ou moins.',metro:'Le moins de ballons perdus (15 minutes joueur de champ au moins).',
+  infat:'Le plus de minutes joueur de champ.',patron:'Homme du match.',genereux:'Chambrage : le plus de ballons perdus (au moins 6)… offerts à l’adversaire.',bucheron:'Chambrage : le plus de fautes (au moins 2).',
   gachette:'Au moins un but.',passeur:'Au moins une passe décisive.',rempart:'Parmi les 3 meilleurs récupérateurs du match.',gants:'Gardien : au moins un arrêt.',bouclier:'Au moins un tir contré.',soldat:'Présent, sans stat marquante : toujours au rendez-vous.'};
 const AKA_LISTE=[['fling','🔫','Le Flingueur','or'],['sniper','🎯','Le Sniper','or'],['muraille','🧱','La Muraille de Chine','or'],['aimant','🧲','L’Aimant','or'],['vigile','🔦','Le Vigile','or'],['videur','🕶️','Le Videur','or'],['mur','🧤','Le Mur','or'],['orch','🎼','Le Chef d’orchestre','or'],['bull','🚜','Le Bulldozer','or'],['magie','🪄','Le Magicien','or'],['soliste','🎸','Le Soliste','or'],['joker','🃏','Le Joker','or'],['metro','⏱️','Le Métronome','or'],['infat','🔋','L’Infatigable','or'],['patron','👑','Le Patron','or'],
   ['gachette','🔫','La Gâchette','bronze'],['passeur','🤝','Le Passeur','bronze'],['harceleur','🐝','Le Harceleur','bronze'],['rempart','🛡️','Le Rempart','bronze'],['gants','🧤','Les Gants','bronze'],['bouclier','🛡️','Le Bouclier','bronze'],['soldat','🎖️','Le Soldat','bronze'],['genereux','🎁','Le Généreux','taquin'],['bucheron','🪓','Le Bûcheron','taquin'],['golfeur','⛳','Le Golfeur','taquin'],['passoire','🥅','La Passoire','taquin']];
@@ -2546,14 +2553,14 @@ function kmChart(rows){
   s+=`<line x1="${pad}" x2="${W}" y1="${Y(av)}" y2="${Y(av)}" stroke="var(--turf)" stroke-width="2" stroke-dasharray="6 4"/><text x="${pad}" y="${Y(av)-5}" font-size="11" fill="var(--turf)">moyenne ${nf(av,1)} km</text>`;
   return s+'</svg>';
 }
-function teamIntensity(ms){ let km=0,min=0; for(const m of ms) for(const pid of Object.keys(m.stats||{})){ const r=rec(m,pid); if(r&&isNum(r.km)){ km+=r.km; min+=isNum(r.min)?r.min:(m.duration||cfg().matchLength); } } return min?km/min*10:null; }
+function teamIntensity(ms){ let km=0,min=0; for(const m of ms) for(const pid of Object.keys(m.stats||{})){ const r=rec(m,pid); if(r&&isNum(r.km)){ km+=r.km; min+=minTot(m,r); } } return min?km/min*10:null; }
 function physique(pid,a,ms,isMe){
   const kr=a.rows.filter(x=>isNum(x.r.km)), hr=a.rows.filter(x=>isNum(x.r.hrAvg));
   if(!kr.length&&!hr.length){
     return isMe&&on('km')?`<section class="panel"><h3>Physique</h3><p class="muted">Importe les données de ta montre dans « Mon profil » : distance, cardio et vitesse s\u2019afficheront ici en graphiques.</p><button class="btn sm" data-a="nav" data-v="profil">Importer mes séances</button></section>`:'';
   }
   const km=kr.reduce((s,x)=>s+x.r.km,0), best=kr.slice().sort((x,y)=>y.r.km-x.r.km)[0];
-  let mn=0; for(const {m,r} of kr) mn+=isNum(r.min)?r.min:(m.duration||cfg().matchLength);
+  let mn=0; for(const {m,r} of kr) mn+=minTot(m,r);
   const inten=mn?km/mn*10:null, tInt=teamIntensity(ms);
   const hrAvg=hr.length?hr.reduce((s,x)=>s+x.r.hrAvg,0)/hr.length:null;
   const hrMax=Math.max(0,...a.rows.map(x=>x.r.hrMax||0))||null, vmax=Math.max(0,...a.rows.map(x=>x.r.vmax||0))||null;
@@ -2615,7 +2622,8 @@ function vStats(){
   const anyGk=A.some(x=>x.a.gkN), anyKm=A.some(x=>x.a.cnt.km);
   const cols=[
     {k:'n',l:'M',t:'Matchs',v:a=>a.n},
-    {k:'min',l:'Min',t:'Minutes jouées',v:a=>a.min},
+    {k:'min',l:'Min',t:anyGk?'Minutes jouées, sans celles notées dans les buts':'Minutes jouées',v:a=>a.champ},
+    anyGk&&{k:'gkMin',l:'Min G',t:'Minutes gardien (dans les buts)',v:a=>a.gkMin||null},
     on('goals')&&{k:'goals',l:'B',t:'Buts',v:a=>T(a,'goals')},
     on('assists')&&{k:'assists',l:'PD',t:'Passes décisives',v:a=>T(a,'assists')},
     on('goals')&&on('assists')&&{k:'ga',l:'B+P',t:'Buts + passes décisives par match',v:a=>a.n?(T(a,'goals')+T(a,'assists'))/a.n:null,d:2},
@@ -2649,10 +2657,9 @@ function playerDetail(pid,ms){
   if(!a.n){ h+=`<div class="panel"><p class="muted">Aucun match joué sur cette période.</p></div>`; }
   else{
     const keys=['goals','assists','shotsOn','recoveries','rating'].filter(on);
-    h+=`<div class="kpis"><div class="kpi"><div class="v">${a.n}</div><div class="l">Matchs</div></div><div class="kpi"><div class="v">${nf(a.min)}</div><div class="l">Minutes jouées</div></div>
+    h+=`<div class="kpis"><div class="kpi"><div class="v">${a.n}</div><div class="l">Matchs</div></div>${(a.gkMin?[[a.champ-a.flou,'Min joueur de champ'],[a.gkMin,'Min gardien'],a.flou&&[a.flou,'Min, poste non noté']]:[[a.champ,'Minutes jouées']]).filter(Boolean).map(([v,l])=>`<div class="kpi"><div class="v">${nf(v)}</div><div class="l">${l}</div></div>`).join('')}
       ${keys.map(k=>`<div class="kpi"><div class="v">${k==='rating'?nf(avg(a,k),1):nf(T(a,k))}</div><div class="l">${k==='rating'?'Note moyenne':esc(KMAP[k].l)}</div></div>`).join('')}
-      ${a.motm?`<div class="kpi"><div class="v">${a.motm}</div><div class="l">Fois homme du match</div></div>`:''}
-      ${a.gkN?`<div class="kpi"><div class="v">${a.gkN}</div><div class="l">Matchs dans les buts</div></div>`:''}</div>`;
+      ${a.motm?`<div class="kpi"><div class="v">${a.motm}</div><div class="l">Fois homme du match</div></div>`:''}</div>`;
     const g=gkRatios(a), last=a.rows.slice(0,12).reverse();
     const dec=`<section class="panel"><h3>Décisif match après match</h3><div class="legend"><span><i style="background:var(--turf)"></i>Buts</span><span><i style="background:var(--bib)"></i>Passes D</span></div>${barChart(last.map(({m,r})=>({a:r.goals||0,b:r.assists||0,lab:fdate(m.date,{day:'numeric',month:'numeric'}),t:(m.opponent||'Match')+' '+fdate(m.date)})))}</section>`;
     h+=`<div class="grid g2"><section class="panel"><h3>Ratios</h3><div class="ratios">${ratiosFor(a).map(r=>`<div class="ratio"><span class="l">${esc(r.l)}</span><span class="v">${r.v}</span>${r.h?`<span class="h">${esc(r.h)}</span>`:''}</div>`).join('')}</div></section>`;
@@ -2665,8 +2672,8 @@ function playerDetail(pid,ms){
   h+=vGoalClips(p.id);
   if(a.n){
     const cols=['goals','assists','shots','shotsOn','recoveries','rating','km'].filter(on).map(k=>KMAP[k]);
-    h+=`<section class="panel"><h3>Historique des matchs</h3><div class="tw"><table><thead><tr><th>Match</th><th>Rés.</th><th>Min</th><th>Poids</th>${cols.map(d=>`<th title="${esc(d.l)}">${esc(d.s)}</th>`).join('')}${a.gkN?'<th>G : arrêts / enc.</th>':''}</tr></thead><tbody>
-      ${a.rows.map(({m,r})=>{const w=weightAt(p.id,m.date), res=result(m);return `<tr><td><button class="link" data-a="match" data-v="${m.id}">${fdate(m.date,{day:'numeric',month:'short'})} · ${esc(m.opponent||'Match')}</button>${m.motm===p.id?' ★':''}</td><td>${res?`<span class="dot ${res}" style="display:inline-grid">${res}</span>`:''}</td><td>${nf(r.min)}</td><td>${w?nf(w.kg,1):'—'}</td>${cols.map(d=>`<td>${nf(r[d.k],d.dec||d.rating?2:0)}</td>`).join('')}${a.gkN?`<td>${r.gk?nf(r.saves||0)+' / '+nf(r.conceded||0):''}</td>`:''}</tr>`;}).join('')}</tbody></table></div></section>`;
+    h+=`<section class="panel"><h3>Historique des matchs</h3><div class="tw"><table><thead><tr><th>Match</th><th>Rés.</th><th${a.gkMin?' title="Minutes jouées, sans celles notées dans les buts"':''}>Min</th><th>Poids</th>${cols.map(d=>`<th title="${esc(d.l)}">${esc(d.s)}</th>`).join('')}${a.gkN?'<th>Gardien : min, arrêts / enc.</th>':''}</tr></thead><tbody>
+      ${a.rows.map(({m,r})=>{const w=weightAt(p.id,m.date), res=result(m);return `<tr><td><button class="link" data-a="match" data-v="${m.id}">${fdate(m.date,{day:'numeric',month:'short'})} · ${esc(m.opponent||'Match')}</button>${m.motm===p.id?' ★':''}</td><td>${res?`<span class="dot ${res}" style="display:inline-grid">${res}</span>`:''}</td><td>${nf(r.champ)}</td><td>${w?nf(w.kg,1):'—'}</td>${cols.map(d=>`<td>${nf(r[d.k],d.dec||d.rating?2:0)}</td>`).join('')}${a.gkN?`<td>${r.gk?(isNum(r.gkMin)?nf(r.gkMin)+' min, ':'')+nf(r.saves||0)+' / '+nf(r.conceded||0):''}</td>`:''}</tr>`;}).join('')}</tbody></table></div></section>`;
   }
   return h+'</div>';
 }
@@ -2707,7 +2714,7 @@ function lastSession(d){
   if(!d||!d.playerId) return '';
   for(const m of played()){ const r=rec(m,d.playerId); if(r&&(isNum(r.km)||isNum(r.hrAvg)))
     return `<button class="board phys" data-a="player" data-v="${d.playerId}" style="width:100%;text-align:left;border:0;cursor:pointer;margin:6px 0 14px">${PITCH}<div class="in"><div class="meta">Dernière séance, ${fdate(m.date,{day:'numeric',month:'long'})} contre ${esc(m.opponent||'adversaire')}</div>
-      <div class="phys-grid">${isNum(r.km)?`<div><b>${nf(r.km,2)} km</b><span>Distance</span></div>`:''}${isNum(r.min)?`<div><b>${nf(r.min)} min</b><span>Temps de jeu</span></div>`:''}${isNum(r.hrAvg)?`<div><b>${nf(r.hrAvg)} bpm</b><span>Cardio moyen</span></div>`:''}${isNum(r.hrMax)?`<div><b>${nf(r.hrMax)} bpm</b><span>Cardio max</span></div>`:''}${isNum(r.vmax)?`<div><b>${nf(r.vmax,1)} km/h</b><span>Vitesse max</span></div>`:''}</div>
+      <div class="phys-grid">${isNum(r.km)?`<div><b>${nf(r.km,2)} km</b><span>Distance</span></div>`:''}${isNum(r.champ)?`<div><b>${nf(r.champ)} min</b><span>${r.gkMin?'Joueur de champ':'Temps de jeu'}</span></div>`:''}${r.gkMin?`<div><b>${nf(r.gkMin)} min</b><span>Gardien</span></div>`:''}${isNum(r.hrAvg)?`<div><b>${nf(r.hrAvg)} bpm</b><span>Cardio moyen</span></div>`:''}${isNum(r.hrMax)?`<div><b>${nf(r.hrMax)} bpm</b><span>Cardio max</span></div>`:''}${isNum(r.vmax)?`<div><b>${nf(r.vmax,1)} km/h</b><span>Vitesse max</span></div>`:''}</div>
       <div class="meta" style="margin-top:10px">Voir tous mes graphiques ›</div></div></button>`; }
   return '';
 }
@@ -3284,7 +3291,7 @@ document.addEventListener('input', e=>bindInput(e.target));
 function bindInput(t){
   if(t.dataset.ef!=null&&S.editing){
     const f=t.dataset.ef;
-    if(f.startsWith('p:')){ const [,pid,k]=f.split(':'); S.editing.stats[pid][k]=parseNum(t.value); }
+    if(f.startsWith('p:')){ const [,pid,k]=f.split(':'); const r=S.editing.stats[pid]; r[k]=parseNum(t.value); if(k==='min'||k==='gkMin') delete r.champ; }
     else if(f==='lockGoals') S.editing.lock=t.checked?{goals:true}:null;
     else S.editing[f]=t.value;
     S.editDirty=true; refreshChecks(); return;
